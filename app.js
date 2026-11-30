@@ -4843,6 +4843,28 @@
     }
   }
 
+  const HOME_READER_ELEMENT_ID = 'homeReaderArticle';
+  const HOME_READER_VISIBILITY = Object.freeze({
+    VISIBLE: 'visible',
+    HIDDEN: 'hidden'
+  });
+
+  // Nasconde l'articolo riepilogativo della Home quando è aperta una pagina interna,
+  // così la Modalità Lettura e gli screen reader leggono solo la sezione attiva
+  function setHomeReaderArticleVisibility(mode) {
+    const article = document.getElementById(HOME_READER_ELEMENT_ID);
+    if (!article) return;
+
+    if (mode === HOME_READER_VISIBILITY.HIDDEN) {
+      article.hidden = true;
+      article.setAttribute('aria-hidden', 'true');
+      return;
+    }
+
+    article.hidden = false;
+    article.removeAttribute('aria-hidden');
+  }
+
   // -------------------------------------------------------------------------
   // GESTIONE DELLA PAGINA (ZOOM IN/OUT & NAVIGAZIONE AD ONDE)
   // -------------------------------------------------------------------------
@@ -4925,6 +4947,7 @@
       portal.classList.add('visible');
       portal.setAttribute('aria-hidden', 'false');
     }
+    setHomeReaderArticleVisibility(HOME_READER_VISIBILITY.HIDDEN);
 
     updateHeaderActiveStates();
     syncUrlToCurrentState(effectiveSyncMode);
@@ -4958,6 +4981,7 @@
       portal.classList.remove('visible');
       portal.setAttribute('aria-hidden', 'true');
     }
+    setHomeReaderArticleVisibility(HOME_READER_VISIBILITY.VISIBLE);
 
     if (soundscapeContainer) {
       soundscapeContainer.classList.remove('zoomed-in');

@@ -71,6 +71,20 @@ html, body {
               radial-gradient(circle at 80% 30%, rgba(245, 158, 11, 0.05) 0%, transparent 45%);
 }
 
+/* Contenuto editoriale semantico della Home per screen reader e Firefox Reader View
+   (visivamente nascosto senza display:none / visibility:hidden / aria-hidden) */
+.home-reader-article {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  border: 0;
+}
+
 /* --------------------------------------------------------------------------
    Header Centrale Minimale
    -------------------------------------------------------------------------- */

@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AGORÀ — Laboratorio Virtuale Acustico</title>
+  <meta name="description" content="AGORÀ — Atelier sonoro per il Gioco, la Ricerca, l'Acustica: laboratorio virtuale di acustica 3D, rilievi in 11 piazze storiche dell'Emilia-Romagna, realtà virtuale 6DoF e sala immersiva WFS di Tresigallo.">
   
   <!-- Caratteri Tipografici Stile Easy (Esattamente 2 font):
        - Space Grotesk (Titoli/Loghi)
@@ -12,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="styles.css?v=15">
+  <link rel="stylesheet" href="styles.css?v=16">
 </head>
 <body class="site-body" data-theme="easy">
 
@@ -112,6 +113,49 @@
         <g id="wavesSceneGroup"></g>
       </svg>
     </div>
+
+    <!-- Contenuto editoriale semantico della Home per screen reader e Firefox Reader View -->
+    <article class="home-reader-article" id="homeReaderArticle">
+      <h1>Progetto AGORÀ — Atelier sonoro per il Gioco, la Ricerca, l'Acustica</h1>
+
+      <h2>Panoramica del Progetto</h2>
+      <p>
+        AGORÀ è un progetto di ricerca industriale strategica cofinanziato dai Fondi Europei della Regione Emilia-Romagna nell'ambito del Programma PR FESR 2021–2027 (Priorità 1 – Azione 1.1.2, D.G.R. n. 2097 del 28 novembre 2022, protocollo pratica PG/2023/312779, CUP E97G22000580007). Avviato il 30 gennaio 2024 per una durata ufficiale di 30 mesi fino al 29 luglio 2026, con un costo totale approvato di 763.535,00 € e un contributo regionale di 499.379,50 €, il progetto porta la tecnologia dal livello TRL 4 al prototipo dimostrato in ambiente operativo (TRL 7).
+      </p>
+      <p>
+        In continuità con il progetto capostipite SIPARIO dedicato all'acustica tridimensionale di sette teatri d'opera storici regionali, AGORÀ trasferisce e perfeziona le metodologie di campionamento spaziale dal teatro chiuso allo spazio pubblico aperto delle piazze monumentali, intese come patrimonio culturale immateriale accessibile anche a persone con disabilità sensoriali.
+      </p>
+
+      <h2>Il Laboratorio Virtuale in Cinque Fasi</h2>
+      <p>
+        Nella Fase 1 (Acquisizione 3D e Soundscape), il gruppo di ricerca ha eseguito campagne sperimentali in cinque città dell'Emilia-Romagna — Parma, Rimini, Faenza, Comacchio e Tresigallo — documentando undici scene tridimensionali in piazze storiche tramite microfono sferico Eigenmike em64 su rete Dante a 48 kHz, videocamera panoramica 360° 8K, testa binaurale Neumann KU 100 e microfoni di riferimento.
+      </p>
+      <p>
+        Nella Fase 2 (Risposta all'Impulso e Metodo ESS) e nella Fase 3 (Armoniche Sferiche e Mappe 3D), le misure con sweep esponenziali da 15 secondi e sorgenti omnidirezionali MIMO seguono lo standard ISO 3382 e vengono codificate in master AmbiX di terzo ordine (16 canali ACN/SN3D) per calcolare parametri acustici, indici psicoacustici di loudness e mappe di intensità sonora sovrapposte a viste equirettangolari.
+      </p>
+      <p>
+        Nella Fase 4 (Realtà Virtuale 6DoF) e nella Fase 5 (Restituzione Immersiva a Tresigallo), le risposte all'impulso spaziali alimentano ambienti navigabili in tempo reale a sei gradi di libertà in Unreal Engine su Piazzale San Francesco a Parma e convergono nella sala immersiva ottagonale permanente presso l'edificio razionalista "Sogni" di Tresigallo, equipaggiata con 24 diffusori Ambisonics, 20 soundbar Wave Field Synthesis a 128 canali su amplificatori Zotech e 8 schermi panoramici a 360°.
+      </p>
+
+      <h2>Partenariato e Governance</h2>
+      <p>
+        Il partenariato di AGORÀ è coordinato dal capofila Gruppo C.S.A. S.p.A. in collaborazione con l'Università di Bologna (Dipartimento di Architettura e CIRI Edilizia e Costruzioni, responsabile scientifico Prof. Lamberto Tronchin), l'Università di Parma (Centro CIDEA, Prof. Sara Rainieri) e il Consorzio Futuro in Ricerca (CFR), affiancati dai partner industriali PGM Acustica, Mango Mobile Agency, CreatiBo – Bologna Creative Hub, Zotech e dal Comune di Tresignana con l'Associazione Torri di Marmo.
+      </p>
+
+      <h2>Esplora le Sezioni</h2>
+      <ul>
+        <li><a href="#fase-1">Fase 1: Acquisizione 3D e Soundscape</a></li>
+        <li><a href="#fase-2">Fase 2: Risposta all'Impulso e Metodo ESS</a></li>
+        <li><a href="#fase-3">Fase 3: Armoniche Sferiche e Mappe 3D</a></li>
+        <li><a href="#fase-4">Fase 4: Realtà Virtuale 6DoF</a></li>
+        <li><a href="#fase-5">Fase 5: Restituzione Immersiva (Tresigallo)</a></li>
+        <li><a href="#timeline">Timeline di Progetto</a></li>
+        <li><a href="#gallery">Gallery del Progetto</a></li>
+        <li><a href="#partner">Partnership e Ruoli</a></li>
+        <li><a href="#pubblicazioni">Pubblicazioni Scientifiche</a></li>
+        <li><a href="#crediti">Crediti e Governance</a></li>
+      </ul>
+    </article>
 
     <!-- Indicatore flottante per selezione a trascinamento sui cerchi (mobile) -->
     <div class="mobile-scrub-indicator" id="mobileScrubIndicator" aria-live="polite" aria-hidden="true">
@@ -511,6 +555,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=24"></script>
+  <script src="app.js?v=25"></script>
 </body>
 </html>
