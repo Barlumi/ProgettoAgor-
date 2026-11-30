@@ -941,7 +941,7 @@
       timelineNote: 'Nota sui Work Package: la ripartizione numerata interna degli Obiettivi Realizzativi (OR / WP) depositata nel formulario approvato (PG/2023/312779) non è pubblicata negli atti pubblici della Regione Emilia-Romagna; questa timeline riporta i traguardi ufficiali verificati, le campagne sperimentali e le pubblicazioni del progetto.'
     },
     pubblicazioni: {
-      category: 'Letteratura Scientifica · 25 Contributi',
+      category: 'Letteratura Scientifica · 26 Contributi',
       title: 'Pubblicazioni & Ricerca',
       sections: [
         {
@@ -1035,8 +1035,12 @@
           ]
         },
         {
-          heading: 'Altri Congressi Internazionali — IEEE IS2 (Internet of Sounds) (1)',
+          heading: 'Altri Congressi Internazionali — IEEE-CH & IEEE IS2 (2)',
           text: [
+            {
+              text: '• Crezzini J., Armelloni E., Farina A., Salvini R., Ronchitelli A., Ricci S., Spagnolo V., Boschin F. (2026) — "The Archaeoacoustics of Palaeolithic Rock Art: A New Research Protocol". 2026 IEEE International Conference on Cyber Humanities (IEEE-CH).',
+              doi: 'https://doi.org/10.1109/IEEE-CH69852.2026.11780229'
+            },
             {
               text: '• Yan R., Tronchin L., Saito H. (2025) — "Visual and Objective Comparison of Two Concert Halls Using B-Format Recordings and HOA-Based Immersive Maps". IEEE IS2 2025.',
               doi: 'https://doi.org/10.1109/IS264627.2025.11284636'
