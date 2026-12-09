@@ -973,12 +973,12 @@
           period: '2025 – 29 Lug 2026',
           tag: 'VR 6DoF & Prototipo TRL 7',
           tone: TIMELINE_TONE.MILESTONE,
-          heading: 'Auralizzazione 6DoF, Sala Modulare & Patrocinio ONU ECOSOC',
+          heading: 'Auralizzazione 6DoF, Sala Modulare & Chiusura del Ciclo',
           summary: 'Sviluppo dell\'ambiente virtuale a 6 gradi di libertà (6DoF), prototipazione della sala immersiva trasportabile e completamento del ciclo ufficiale di 30 mesi.',
           highlights: [
             'Ricostruzione VR 6DoF in Unreal Engine di Piazzale San Francesco (pubblicata su ASME Journal of Vibration and Acoustics, Vol. 148) e studio su Applied Acoustics (Vol. 258, 2026).',
             'Progettazione della sala ottagonale modulare (diametro 6 m, 160 kg, 24 diffusori Ambisonics + 20 barre WFS + 8 schermi 360°), ricollocata da Faenza all\'edificio razionalista "Sogni" di Tresigallo.',
-            'Conferimento del patrocinio ECOSOC – Nazioni Unite (Luglio 2026) per l\'accessibilità culturale e chiusura formale del periodo progettuale il 29 Luglio 2026.'
+            'Chiusura formale del periodo progettuale di 30 mesi il 29 Luglio 2026 con prototipo dimostrato in ambiente operativo (TRL 7).'
           ]
         },
         {
@@ -999,7 +999,7 @@
           heading: 'I3DA 2026 (Venezia), Workshop Conclusivo (Parma) & Sviluppi Futuri',
           summary: 'Disseminazione finale dei risultati sperimentali e avvio della roadmap post-progetto per la valorizzazione del patrimonio sonoro e la didattica immersiva.',
           highlights: [
-            '7 nuovi contributi presentati a I3DA 2026 (Venezia, 19–22 Novembre 2026) su rilievi MIMO di Rimini e Comacchio, sala ottagonale smontabile e questionario percettivo Ambisonics vs. WFS.',
+            '7 nuovi contributi presentati a I3DA 2026 (Venezia, 19–22 Novembre 2026, conferenza insignita del patrocinio ECOSOC – Nazioni Unite) su rilievi MIMO di Rimini e Comacchio, sala ottagonale smontabile e questionario percettivo Ambisonics vs. WFS.',
             'Workshop conclusivo di sintesi a Parma (Centro Sant\'Elisabetta, 27 Novembre 2026).',
             'Prossimi sviluppi: estrazione automatica delle coordinate WFS da scansione 3D, convoluzione IR 3D a bassa latenza, test d\'ascolto inclusivi e apertura della sala a conservatori e istituzioni culturali.'
           ]
