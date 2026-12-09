@@ -73,6 +73,10 @@
       scenesCount: '6 scene 3D',
       scenes: 'Piazza Duomo (2 scene), Piazza Garibaldi, Piazzale San Francesco (28 × 50 m, 2 sorgenti × 6 microfoni), Parco Ducale e Lungo Parma – Piazza Ghiaia.',
       openLabel: 'Apri mappa punti San Francesco →',
+      circleImage: 'assets/campagna/parma_san_francesco_rilievo.webp',
+      circleAlt: 'Rilievo acustico in Piazzale San Francesco a Parma',
+      circleCaption: 'Campagna sperimentale in Piazzale San Francesco a Parma: sorgente omnidirezionale e microfoni davanti alla facciata della Chiesa di San Francesco.',
+      circlePosition: IMAGE_POSITION.DEFAULT,
       x: 154.9,
       y: 68.8,
       dx: 11,
@@ -86,6 +90,10 @@
       scenesCount: '1 piazza + Sala WFS',
       scenes: 'Piazza della Repubblica (scena "Chitarra" HOA 3° ordine con Nevaton VR, Brahma 1° ordine e lavalier Røde), Teatro del \'900 e Sala Immersiva AGORÀ.',
       openLabel: 'Apri video Chitarra Live →',
+      circleImage: 'assets/campagna/tresigallo_chitarra_live.webp',
+      circleAlt: 'Ripresa Ambisonics in Piazza della Repubblica a Tresigallo',
+      circleCaption: 'Sessione dal vivo in Piazza della Repubblica a Tresigallo: ripresa Ambisonics di 3° ordine (Nevaton VR, array Brahma e lavalier Røde) davanti alla fontana monumentale.',
+      circlePosition: IMAGE_POSITION.DEFAULT,
       x: 336.4,
       y: 66.2,
       dx: -11,
@@ -99,6 +107,10 @@
       scenesCount: '1 piazza',
       scenes: 'Piazza Trepponti: rilievo ESS su 9 posizioni (T30 tra 1,4 e 1,9 s), mappa prime riflessioni 0–80 ms, acqua, avifauna e dialetto locale.',
       openLabel: 'Apri mappa Trepponti →',
+      circleImage: 'assets/gallery/image32.webp',
+      circleAlt: 'Rilievo acustico in Piazza Trepponti a Comacchio',
+      circleCaption: 'Rilievo acustico in Piazza Trepponti a Comacchio: misure ESS su 9 posizioni tra i ponti monumentali e i canali storici.',
+      circlePosition: IMAGE_POSITION.DEFAULT,
       x: 369.8,
       y: 86.0,
       dx: 12,
@@ -112,6 +124,10 @@
       scenesCount: '1 piazza + Teatro',
       scenes: 'Piazza del Popolo (rilievi sotto i portici storici con sorgente a dodecaedro ed em64) e Teatro Masini (campagne 2020 e 2025).',
       openLabel: 'Apri rilievo Faenza →',
+      circleImage: 'assets/gallery/image13.webp',
+      circleAlt: 'Rilievi acustici in Piazza del Popolo a Faenza',
+      circleCaption: 'Rilievi in Piazza del Popolo a Faenza: il gruppo di ricerca CIRI-EC dell\'Università di Bologna al lavoro sotto i portici storici.',
+      circlePosition: IMAGE_POSITION.DEFAULT,
       x: 335.1,
       y: 152.5,
       dx: -11,
@@ -125,6 +141,10 @@
       scenesCount: '2 scene 3D',
       scenes: 'Piazza Cavour (kit completo em64 + KU 100 + Insta360, misure MIMO con decadimento ≈ 1,6 s) e Piazza Tre Martiri.',
       openLabel: 'Apri kit Piazza Cavour →',
+      circleImage: 'assets/gallery/image31.webp',
+      circleAlt: 'Rilievo acustico in Piazza Cavour a Rimini',
+      circleCaption: 'Rilievo in Piazza Cavour a Rimini: microfono sferico Eigenmike em64 (con antivento), telecamera 360° e testa binaurale per la registrazione del soundscape.',
+      circlePosition: IMAGE_POSITION.DEFAULT,
       x: 414.7,
       y: 187.9,
       dx: -12,
@@ -187,8 +207,13 @@
 
   const PHASE_NAV_LABEL = Object.freeze({
     NEXT_PHASE: 'Fase Successiva',
-    NEXT_TIMELINE: 'Timeline',
-    NEXT_TIMELINE_ARIA: 'Vai alla Timeline'
+    NEXT_TIMELINE: 'Passa alla Timeline',
+    NEXT_TIMELINE_ARIA: 'Passa alla Timeline'
+  });
+
+  const BODY_PORTAL_OPEN_CLASS = 'portal-open';
+  const PORTAL_MODE_CLASS = Object.freeze({
+    GALLERY: 'gallery-mode'
   });
 
   const SECTION_TO_SLUG = Object.freeze({
@@ -227,8 +252,8 @@
       tag: 'Fase 1',
       title: 'Fase 1: Acquisizione 3D e Soundscape',
       body: [
-        'La prima fase è la digitalizzazione delle piazze, registrandone sia la geometria che le caratteristiche sonore. In questa prima fase, sono stati registrati i suoni effettivamente presenti nelle piazze.',
-        'I ricercatori hanno condotto una campagna sperimentale in 5 città dell\'Emilia-Romagna (Parma, Rimini, Faenza, Comacchio e Tresigallo), registrando il soundscape di 11 piazze storiche insieme a rilievi comparativi in teatri storici e in camera anecoica.',
+        'La piazza è il luogo d\'incontro per antonomasia, ma per chi ha una disabilità, è fragile o è appena arrivato in una città nuova può restare irraggiungibile. Dopo il progetto SIPARIO dedicato ai teatri storici, AGORÀ nasce con il sostegno dei fondi europei PR FESR Emilia-Romagna per custodire la voce delle piazze e portarla a chi non può andarci.',
+        'Per farlo, prima bisogna ascoltare: nella prima fase le piazze vengono digitalizzate registrandone sia la geometria che i suoni realmente presenti. I ricercatori hanno condotto una campagna sperimentale in 5 città dell\'Emilia-Romagna (Parma, Rimini, Faenza, Comacchio e Tresigallo), registrando il soundscape di 11 piazze storiche insieme a rilievi comparativi in teatri storici e in camera anecoica.',
         'Al centro di ogni piazza il kit di acquisizione integra microfono sferico Eigenmike em64 (64 capsule), camera 360° in 8K, testa binaurale Neumann KU 100, microfono Sennheiser Ambeo e microfono omnidirezionale Behringer ECM-8000.'
       ],
       image: 'assets/gallery/image31.webp',
@@ -390,7 +415,7 @@
       tag: 'Fase 2',
       title: 'Fase 2: Risposta all\'Impulso e Metodo ESS',
       body: [
-        'Facciate, colonne e portici riflettono il suono definendo l\'acustica di ogni piazza. Le misure seguono lo standard ISO 3382, applicando allo spazio aperto sweep esponenziali (ESS) da 15 s su catena digitale Dante e sorgenti MIMO: dodecaedro a 12 trasduttori basato su Look Line SL203AC.',
+        'Dopo l\'ascolto, si passa a misurare le piazze come si misura una sala da concerto. Facciate, colonne e portici riflettono il suono definendo l\'impronta digitale acustica di ogni spazio — scoprendo che anche una piazza aperta può riverberare come una sala. Le misure seguono lo standard ISO 3382, applicando allo spazio aperto sweep esponenziali (ESS) da 15 s su catena digitale Dante e sorgenti MIMO: dodecaedro a 12 trasduttori basato su Look Line SL203AC.',
         'La deconvoluzione con filtro inverso separa le distorsioni armoniche e restituisce risposte all\'impulso 3D ad alto rapporto segnale/rumore. Le misure sono state effettuate a Parma (Piazzale San Francesco), Rimini (Piazze Cavour e Tre Martiri) e Comacchio (Trepponti, Marinati).',
         'Con queste misure otteniamo un modello che ci permette sia di quantificare le caratteristiche della propagazione del suono nello spazio, che di ascoltare un suono anecoico come se fosse stato prodotto proprio in quel luogo.'
       ],
@@ -496,7 +521,7 @@
       tag: 'Fase 3',
       title: 'Fase 3: Armoniche Sferiche e Mappe 3D',
       body: [
-        'Come si fa a descrivere un paesaggio sonoro che arriva da ogni direzione — davanti, dietro, dai lati e dall\'alto — senza legarlo a un unico impianto di casse? Il progetto utilizza le armoniche sferiche: figure matematiche tridimensionali che combinano i segnali delle 64 capsule dell\'Eigenmike per rappresentare con precisione la provenienza e l\'intensità dei suoni tutto intorno all\'ascoltatore.',
+        'Raccolti i suoni e le impronte acustiche delle piazze, come si fa a descrivere un paesaggio sonoro che arriva da ogni direzione — davanti, dietro, dai lati e dall\'alto — senza legarlo a un unico impianto di casse? Il progetto utilizza le armoniche sferiche: figure matematiche tridimensionali che combinano i segnali delle 64 capsule dell\'Eigenmike per rappresentare con precisione la provenienza e l\'intensità dei suoni tutto intorno all\'ascoltatore.',
         'Combinando queste forme elementari in 16 canali direzionali secondo lo standard Ambisonics di terzo ordine, la registrazione diventa un formato universale indipendente dai diffusori: la stessa scena può essere riascoltata in cuffia, su impianti audio domestici o in una sala immersiva con decine di altoparlanti.',
         {
           parts: [
@@ -587,7 +612,7 @@
       tag: 'Fase 4',
       title: 'Fase 4: Realtà Virtuale 6DOF e Auralizzazione',
       body: [
-        'Il modello digitale  di Piazzale San Francesco a Parma (28 × 50 m) è stato generato integrando un drone DJI Mini 4 Pro e una fotocamera Sony Alpha 7 IV: 2.910 fotografie ad alta sovrapposizione (80%) ricomposte in RealityCapture con mesh e texture ad alta fedeltà.',
+        'Una volta trasformato il suono della piazza in un formato spaziale universale, è possibile ricostruirla in realtà virtuale per camminarci liberamente dentro. Il modello digitale di Piazzale San Francesco a Parma (28 × 50 m) è stato generato integrando un drone DJI Mini 4 Pro e una fotocamera Sony Alpha 7 IV: 2.910 fotografie ad alta sovrapposizione (80%) ricomposte in RealityCapture con mesh e texture ad alta fedeltà.',
         'All\'interno di Unreal Engine la geometria si fonde con le risposte all\'impulso HOA di 6 zone acustiche interpolate in tempo reale a 6 gradi di libertà (6DOF), auralizzando l\'aria "Ti tradì quell\'alma ingrata".'
       ],
       image: 'assets/gallery/image35.webp',
@@ -667,9 +692,16 @@
       tag: 'Fase 5',
       title: 'Fase 5: Restituzione Immersiva e Inclusione',
       body: [
-        'Oltre all\'ascolto individuale in cuffia tramite filtri binaurali (HRTF), nell\'Urban Center "Sogni" di Tresigallo è stata realizzata la sala modulare Agorà Immersive Room: un ottagono da 6 m di diametro (lati da 2,5 m, altezza 3,8 m) in profilati Bosch Rexroth da 40 mm (160 kg) progettato per la fruizione inclusiva anche da parte di persone con disabilità motorie.',
+        {
+          parts: [
+            'Infine, restituire: portare la piazza a chi non può raggiungerla. Oltre all\'ascolto individuale in cuffia tramite filtri binaurali (HRTF), nell\'Urban Center "Sogni" di Tresigallo è stata realizzata la sala modulare ',
+            { italic: 'Agorà Immersive Room' },
+            ': un ottagono da 6 m di diametro (lati da 2,5 m, altezza 3,8 m) in profilati Bosch Rexroth da 40 mm (160 kg) progettato per la fruizione inclusiva anche da parte di persone con disabilità motorie.'
+          ]
+        },
         'La diffusione sonora combina un array WFS (Wave Field Synthesis) a 128 canali con soundbar dedicate e amplificatori ZOTech, insieme a una cupola Ambisonics da 24 altoparlanti (3 anelli ottagonali da 8 più diffusore zenitale), pilotati da tracce master AmbiX di 3° ordine (16 canali) con AllRADecoder, WFSMixer e Plogue Bidule.',
-        'La proiezione ottagonale a 360° impiega 4 proiettori a ottica corta Optoma 4K400STx e un Mac Studio, gestiti da una pipeline open-source (Python + OpenCV per warp prospettico e keystone, 4 istanze mpv sincronizzate, blocco UUID dei display con displayplacer e Web UI Python).'
+        'La proiezione ottagonale a 360° impiega 4 proiettori a ottica corta Optoma 4K400STx e un Mac Studio, gestiti da una pipeline open-source (Python + OpenCV per warp prospettico e keystone, 4 istanze mpv sincronizzate, blocco UUID dei display con displayplacer e Web UI Python).',
+        'Il giorno dell\'inaugurazione il pubblico è entrato in piazza senza muoversi dalla sala: un prototipo pensato anche per percorsi formativi rivolti a cittadini, migranti e persone fragili, affiancato dalle pubblicazioni scientifiche e dalle esperienze in realtà virtuale. Le piazze hanno una voce: AGORÀ la custodisce e la porta a tutti.'
       ],
       image: 'assets/gallery/tresigallo_wfs_room.webp',
       imageCaption: 'Sala immersiva AGORÀ a Tresigallo (Urban Center "Sogni"): struttura ottagonale da 6 m con array WFS a 128 canali, 24 diffusori Ambisonics e proiezione 360° a 4 proiettori 4K.',
@@ -1617,8 +1649,8 @@
     CONTAIN: 'contain'
   });
 
-  const GALLERY_DESKTOP_GROUP_SIZE = 3;
-  const GALLERY_DESKTOP_QUAD_THRESHOLD = 4;
+  const GALLERY_DESKTOP_PAGE_SIZE = 6;
+  const PHASE_CIRCLE_FADE_MS = 120;
   const LIGHTBOX_FADE_DELAY_MS = 60;
   const INNERMOST_CIRCLE_IDS = Object.freeze(new Set(['lab-c1', 'part-c1', 'cred-c1']));
   const DIALOG_FOCUS_SELECTOR = 'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])';
@@ -5212,6 +5244,7 @@
       portal.classList.add('visible');
       portal.setAttribute('aria-hidden', 'false');
     }
+    document.body.classList.add(BODY_PORTAL_OPEN_CLASS);
     setHomeReaderArticleVisibility(HOME_READER_VISIBILITY.HIDDEN);
 
     updateHeaderActiveStates();
@@ -5240,8 +5273,9 @@
     const layout = document.getElementById('portalStandardLayout');
     const fullView = document.getElementById('portalFullView');
 
-    if (layout) layout.classList.remove('gallery-mode');
-    if (fullView) fullView.classList.remove('gallery-mode');
+    if (layout) layout.classList.remove(PORTAL_MODE_CLASS.GALLERY);
+    if (fullView) fullView.classList.remove(PORTAL_MODE_CLASS.GALLERY);
+    document.body.classList.remove(BODY_PORTAL_OPEN_CLASS);
 
     if (portal) {
       portal.classList.remove('visible');
@@ -5301,6 +5335,88 @@
     renderPortalLabPhase(state.currentPhaseIndex + 1);
   }
 
+  // Risolve foto, alt, didascalia e ritaglio nel cerchio laterale (in Fase 1 segue la città sulla mappa)
+  function getPhaseDisplayMedia(phaseData) {
+    if (!phaseData) {
+      return {
+        image: '',
+        alt: '',
+        caption: '',
+        position: IMAGE_POSITION.DEFAULT
+      };
+    }
+
+    if (phaseData.hasCampaignMap) {
+      const city = CAMPAIGN_CITIES.find(function (c) {
+        return c.id === state.activeMapCityId;
+      }) || CAMPAIGN_CITIES[0];
+
+      if (city && city.circleImage) {
+        return {
+          image: city.circleImage,
+          alt: city.circleAlt || city.name,
+          caption: city.circleCaption || '',
+          position: city.circlePosition || IMAGE_POSITION.DEFAULT
+        };
+      }
+    }
+
+    return {
+      image: phaseData.image,
+      alt: phaseData.title,
+      caption: phaseData.imageCaption || '',
+      position: phaseData.imagePosition || IMAGE_POSITION.DEFAULT
+    };
+  }
+
+  let phaseCircleMediaTimer = null;
+
+  // Aggiorna l'immagine circolare della fase con dissolvenza controllata o immediata
+  function applyPhaseCircleMedia(media, fadeMode) {
+    if (!media) return;
+
+    const imgElem = document.getElementById('portalCircleImg');
+    const capElem = document.getElementById('portalMediaCaption');
+    if (!imgElem && !capElem) return;
+
+    if (phaseCircleMediaTimer) {
+      clearTimeout(phaseCircleMediaTimer);
+      phaseCircleMediaTimer = null;
+    }
+
+    function commitMedia() {
+      if (imgElem) {
+        imgElem.src = media.image;
+        imgElem.alt = media.alt;
+        imgElem.style.objectPosition = media.position || IMAGE_POSITION.DEFAULT;
+        imgElem.style.opacity = '1';
+      }
+
+      if (capElem) {
+        capElem.textContent = media.caption || '';
+        capElem.style.opacity = '1';
+      }
+    }
+
+    if (fadeMode !== PHASE_TRANSITION.FADE) {
+      commitMedia();
+      return;
+    }
+
+    if (imgElem && imgElem.getAttribute('src') === media.image) {
+      commitMedia();
+      return;
+    }
+
+    if (imgElem) imgElem.style.opacity = '0.25';
+    if (capElem) capElem.style.opacity = '0.25';
+
+    phaseCircleMediaTimer = setTimeout(function () {
+      phaseCircleMediaTimer = null;
+      commitMedia();
+    }, PHASE_CIRCLE_FADE_MS);
+  }
+
   function renderPortalLabPhase(index, transitionMode, urlSyncMode) {
     if (index < 0) index = LAB_PHASES.length - 1;
     if (index >= LAB_PHASES.length) index = 0;
@@ -5327,8 +5443,8 @@
     const fullView = document.getElementById('portalFullView');
     const layout = document.getElementById('portalStandardLayout');
 
-    if (layout) layout.classList.remove('gallery-mode');
-    if (fullView) fullView.classList.remove('gallery-mode');
+    if (layout) layout.classList.remove(PORTAL_MODE_CLASS.GALLERY);
+    if (fullView) fullView.classList.remove(PORTAL_MODE_CLASS.GALLERY);
     if (splitView) splitView.style.display = 'flex';
     if (fullView) fullView.style.display = 'none';
 
@@ -5363,6 +5479,13 @@
             return;
           }
 
+          if (part && part.italic) {
+            const em = document.createElement('em');
+            em.textContent = part.italic;
+            p.appendChild(em);
+            return;
+          }
+
           if (!part || !part.label || typeof part.mediaIndex !== 'number') return;
 
           const btn = document.createElement('button');
@@ -5387,17 +5510,7 @@
         bodyElem.style.opacity = '1';
       }
 
-      if (imgElem) {
-        imgElem.src = phaseData.image;
-        imgElem.alt = phaseData.title;
-        imgElem.style.objectPosition = phaseData.imagePosition || IMAGE_POSITION.DEFAULT;
-        imgElem.style.opacity = '1';
-      }
-
-      if (capElem) {
-        capElem.textContent = phaseData.imageCaption || '';
-        capElem.style.opacity = '1';
-      }
+      applyPhaseCircleMedia(getPhaseDisplayMedia(phaseData), PHASE_TRANSITION.IMMEDIATE);
 
       syncEssWidgetVisibility(phaseData);
       syncPhaseSoundscapeCard(phaseData);
@@ -5568,6 +5681,13 @@
     if (badgeEl) badgeEl.textContent = city.scenesCount;
     if (scenesEl) scenesEl.textContent = city.scenes;
     if (openBtn) openBtn.textContent = city.openLabel;
+
+    if (state.activeSection === SECTION_KEY.LABORATORIO) {
+      const activePhase = LAB_PHASES[state.currentPhaseIndex];
+      if (activePhase && activePhase.hasCampaignMap) {
+        applyPhaseCircleMedia(getPhaseDisplayMedia(activePhase), PHASE_TRANSITION.FADE);
+      }
+    }
   }
 
   // Mostra o nasconde la mappa interattiva della campagna nella Fase 1
@@ -5791,10 +5911,10 @@
 
     galleryCirclesRegistry.length = 0; // reset
     const layout = document.getElementById('portalStandardLayout');
-    if (layout) layout.classList.remove('gallery-mode');
-    if (fullView) fullView.classList.remove('gallery-mode');
+    if (layout) layout.classList.remove(PORTAL_MODE_CLASS.GALLERY);
+    if (fullView) fullView.classList.remove(PORTAL_MODE_CLASS.GALLERY);
 
-    // Partiziona le foto in gruppi da 1 su mobile o trii/quad su desktop
+    // Partiziona gli elementi: 1 foto per pagina su mobile, 6 elementi (3x2) su desktop
     function getGalleryTrios(items) {
       if (isMobileViewport()) {
         return items.map(function (item) {
@@ -5802,22 +5922,12 @@
         });
       }
 
-      const trios = [];
-      let i = 0;
-
-      while (i < items.length) {
-        const remaining = items.length - i;
-
-        if (remaining === GALLERY_DESKTOP_QUAD_THRESHOLD || remaining === GALLERY_DESKTOP_QUAD_THRESHOLD + 1) {
-          trios.push(items.slice(i));
-          break;
-        }
-
-        trios.push(items.slice(i, i + GALLERY_DESKTOP_GROUP_SIZE));
-        i += GALLERY_DESKTOP_GROUP_SIZE;
+      const pages = [];
+      for (let i = 0; i < items.length; i += GALLERY_DESKTOP_PAGE_SIZE) {
+        pages.push(items.slice(i, i + GALLERY_DESKTOP_PAGE_SIZE));
       }
 
-      return trios;
+      return pages;
     }
 
     // Render del Trio attivo con barra filtri multimediale
@@ -5864,12 +5974,9 @@
 
       const currentTrio = trios[state.currentGalleryTrioIndex];
 
-      // Stage del Trio (con classe compatta quando il gruppo finale ha 4+ foto)
+      // Stage della Gallery (griglia 3 colonne su desktop, 1 card su mobile)
       const stage = document.createElement('div');
       stage.className = 'gallery-trio-stage';
-      if (currentTrio.length >= GALLERY_DESKTOP_QUAD_THRESHOLD) {
-        stage.classList.add('gallery-quad');
-      }
 
       currentTrio.forEach(function (item) {
         const filteredIdx = filteredItems.indexOf(item);
@@ -5977,7 +6084,7 @@
         hitProxy.addEventListener('click', function (e) {
           e.stopPropagation();
           ensureAudioUnlocked();
-          openGalleryLightbox(globalIdx);
+          openGalleryLightbox(filteredIdx);
         });
 
         galleryCirclesRegistry.push(circleEntry);
@@ -6017,12 +6124,13 @@
         ensureAudioUnlocked();
         playPhaseStepSound();
         state.currentGalleryTrioIndex--;
+        resetPortalScrollPosition();
         renderGalleryTrioStage();
       });
 
       const counter = document.createElement('span');
       counter.className = 'gallery-trio-counter';
-      const counterPrefix = isMobileViewport() ? 'Foto' : 'Serie';
+      const counterPrefix = isMobileViewport() ? 'Foto' : 'Pagina';
       counter.textContent = `${counterPrefix} ${state.currentGalleryTrioIndex + 1} di ${trios.length}`;
 
       const btnNext = document.createElement('button');
@@ -6040,6 +6148,7 @@
         ensureAudioUnlocked();
         playPhaseStepSound();
         state.currentGalleryTrioIndex++;
+        resetPortalScrollPosition();
         renderGalleryTrioStage();
       });
 
@@ -6049,12 +6158,14 @@
       bodyElem.appendChild(navDiv);
     }
 
-    // Gallery Generale: a scorrimento per trii come le fasi del laboratorio
+    // Gallery Generale: impaginazione a griglia con filtri e allineamento fisso in alto
     if (data.isGallery && Array.isArray(data.items)) {
+      if (layout) layout.classList.add(PORTAL_MODE_CLASS.GALLERY);
+      if (fullView) fullView.classList.add(PORTAL_MODE_CLASS.GALLERY);
       renderGalleryTrioStage();
     } else {
-      if (layout) layout.classList.remove('gallery-mode');
-      if (fullView) fullView.classList.remove('gallery-mode');
+      if (layout) layout.classList.remove(PORTAL_MODE_CLASS.GALLERY);
+      if (fullView) fullView.classList.remove(PORTAL_MODE_CLASS.GALLERY);
       // Loghi Partner: inseriti nei cerchi d'onda come tutte le immagini, con sfondo bianco protettivo e dimensioni generose
       if (data.logos && Array.isArray(data.logos)) {
         const partnerGrid = document.createElement('div');
@@ -6601,11 +6712,12 @@
     if (state.lightboxSource === LIGHTBOX_SOURCE.PHASE) {
       const phase = LAB_PHASES[state.lightboxPhaseIndex];
       if (!phase) return;
+      const displayMedia = getPhaseDisplayMedia(phase);
       item = {
-        image: phase.image,
+        image: displayMedia.image,
         mediaType: MEDIA_TYPE.IMAGE,
         title: phase.title,
-        caption: phase.imageCaption || ''
+        caption: displayMedia.caption
       };
       counterText = `Fase ${state.lightboxPhaseIndex + 1} di ${LAB_PHASES.length}`;
       tagText = LIGHTBOX_TAG.PHASE;
