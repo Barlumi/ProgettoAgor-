@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="styles.css?v=16">
+  <link rel="stylesheet" href="styles.css?v=17">
 </head>
 <body class="site-body" data-theme="easy">
 
@@ -266,6 +266,35 @@
                 <div class="sh-info-formula" id="shInfoFormula"></div>
                 <div class="sh-info-desc" id="shInfoDesc" aria-live="polite"></div>
               </div>
+            </section>
+
+            <!-- Estratto Audio Soundscape (visibile nella Fase 1) -->
+            <section class="phase-soundscape-card" id="phaseSoundscapeCard" aria-label="Esempio audio del soundscape di Rimini" style="display: none;">
+              <div class="soundscape-card-header">
+                <span class="soundscape-card-tag" id="soundscapeCardTag">Estratto Soundscape · Rimini</span>
+                <span class="soundscape-card-meta" id="soundscapeCardMeta">Piazza Cavour · Stereo 48 kHz · 0:30</span>
+              </div>
+
+              <div class="soundscape-player-row">
+                <button type="button" class="soundscape-play-btn" id="btnSoundscapeToggle" aria-label="Riproduci estratto soundscape di Rimini">
+                  <span class="soundscape-play-icon" id="soundscapePlayIcon" aria-hidden="true">▶</span>
+                  <span class="soundscape-play-label" id="soundscapePlayLabel">Ascolta</span>
+                </button>
+
+                <div class="soundscape-timeline-wrap">
+                  <canvas class="soundscape-wave-canvas" id="soundscapeWaveCanvas" width="360" height="40" aria-hidden="true"></canvas>
+                  <input type="range" class="soundscape-seek-input" id="soundscapeSeekInput" min="0" max="1000" value="0" step="1" aria-label="Posizione nell'estratto sonoro">
+                </div>
+
+                <span class="soundscape-time-readout" id="soundscapeTimeReadout">0:00 / 0:30</span>
+              </div>
+
+              <p class="soundscape-card-caption" id="soundscapeCardCaption"></p>
+
+              <audio id="phaseSoundscapeAudio" preload="metadata">
+                <source id="soundscapeSourceWebm" src="assets/audio/rimini_soundscape_excerpt.webm" type="audio/webm">
+                <source id="soundscapeSourceM4a" src="assets/audio/rimini_soundscape_excerpt.m4a" type="audio/mp4">
+              </audio>
             </section>
 
             <!-- Mappa Interattiva delle 5 Città e 11 Piazze (visibile nella Fase 1) -->
@@ -555,6 +584,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=26"></script>
+  <script src="app.js?v=27"></script>
 </body>
 </html>

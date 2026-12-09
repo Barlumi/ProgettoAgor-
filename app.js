@@ -213,12 +213,21 @@
       tag: 'Fase 1',
       title: 'Fase 1: Acquisizione 3D e Soundscape',
       body: [
+        'La prima fase è la digitalizzazione delle piazze, registrandone sia la geometria che le caratteristiche sonore. In questa prima fase, sono stati registrati i suoni effettivamente presenti nelle piazze',
         'I ricercatori hanno condotto una campagna sperimentale in 5 città dell\'Emilia-Romagna (Parma, Rimini, Faenza, Comacchio e Tresigallo), registrando il soundscape di 11 piazze storiche insieme a rilievi comparativi in teatri storici e in camera anecoica.',
-        'Al centro di ogni piazza il kit di acquisizione integra microfono sferico Eigenmike em64 (64 capsule), camera 360° in 8K, testa binaurale Neumann KU 100, microfono B-format Sennheiser Ambeo e microfono ECM-8000 su rete Dante a 48 kHz.'
+        'Al centro di ogni piazza il kit di acquisizione integra microfono sferico Eigenmike em64 (64 capsule), camera 360° in 8K, testa binaurale Neumann KU 100, microfono Sennheiser Ambeo e microfono omnidirezionale Behringer ECM-8000.'
       ],
       image: 'assets/gallery/image31.webp',
       imageCaption: 'Rilievo in Piazza Cavour a Rimini: microfono sferico Eigenmike em64 (con antivento), telecamera 360° e testa binaurale per la registrazione del soundscape.',
       hasCampaignMap: true,
+      soundscapeSample: {
+        tag: 'Estratto Soundscape · Rimini',
+        meta: 'Piazza Cavour · Stereo 48 kHz · 0:30',
+        caption: 'Estratto di 30 secondi del paesaggio sonoro registrato in Piazza Cavour a Rimini (consigliato l\'ascolto in cuffia).',
+        webmSrc: 'assets/audio/rimini_soundscape_excerpt.webm',
+        m4aSrc: 'assets/audio/rimini_soundscape_excerpt.m4a',
+        durationSec: 30
+      },
       mediaStripTag: 'Mappe & Foto sul Campo · 5 Città',
       mediaActionLabel: 'Mappe & Foto',
       mediaLightboxTag: 'Campagna Sperimentale · Fase 1',
@@ -941,7 +950,7 @@
       timelineNote: 'Nota sui Work Package: la ripartizione numerata interna degli Obiettivi Realizzativi (OR / WP) depositata nel formulario approvato (PG/2023/312779) non è pubblicata negli atti pubblici della Regione Emilia-Romagna; questa timeline riporta i traguardi ufficiali verificati, le campagne sperimentali e le pubblicazioni del progetto.'
     },
     pubblicazioni: {
-      category: 'Letteratura Scientifica · 26 Contributi',
+      category: 'Letteratura Scientifica · 25 Contributi',
       title: 'Pubblicazioni & Ricerca',
       sections: [
         {
@@ -1035,12 +1044,8 @@
           ]
         },
         {
-          heading: 'Altri Congressi Internazionali — IEEE-CH & IEEE IS2 (2)',
+          heading: 'Altri Congressi Internazionali — IEEE IS2 (Internet of Sounds) (1)',
           text: [
-            {
-              text: '• Crezzini J., Armelloni E., Farina A., Salvini R., Ronchitelli A., Ricci S., Spagnolo V., Boschin F. (2026) — "The Archaeoacoustics of Palaeolithic Rock Art: A New Research Protocol". 2026 IEEE International Conference on Cyber Humanities (IEEE-CH).',
-              doi: 'https://doi.org/10.1109/IEEE-CH69852.2026.11780229'
-            },
             {
               text: '• Yan R., Tronchin L., Saito H. (2025) — "Visual and Objective Comparison of Two Concert Halls Using B-Format Recordings and HOA-Based Immersive Maps". IEEE IS2 2025.',
               doi: 'https://doi.org/10.1109/IS264627.2025.11284636'
@@ -1716,7 +1721,7 @@
       system: 'laboratorio',
       cx: 540, cy: 475, radius: 162, labelAngle: 0.25 * Math.PI,
       mobileCx: 300, mobileCy: 360, mobileRadius: 118, mobileLabelAngle: 0.25 * Math.PI,
-      labelText: '2 • Risposte ad Impulso',
+      labelText: '2 • Risposte all \'Impulso',
       isPhase: true,
       phaseIndex: 1
     },
@@ -1959,7 +1964,7 @@
     audioBusyUntilMs = Math.max(audioBusyUntilMs, performance.now() + durationMs);
 
     if (audioCtx && audioCtx.state === 'suspended' && state.audioUnlockedOnce) {
-      audioCtx.resume().catch(function () {});
+      audioCtx.resume().catch(function () { });
     }
   }
 
@@ -1979,7 +1984,7 @@
         if (audioCtx && audioCtx.state === 'running' && !state.audioMuted) {
           playFn();
         }
-      }).catch(function () {});
+      }).catch(function () { });
     }
   }
 
@@ -2012,7 +2017,7 @@
       audioSuspendPending = false;
       const hasPendingAudio = (performance.now() < audioBusyUntilMs) || (essDemoState && essDemoState.activeSource);
       if (!state.audioMuted && hasPendingAudio) {
-        audioCtx.resume().catch(function () {});
+        audioCtx.resume().catch(function () { });
       }
     }).catch(function () {
       audioSuspendPending = false;
@@ -2124,7 +2129,7 @@
         if (audioCtx.state === 'running') {
           detachUnlockListeners();
         }
-      }).catch(function () {});
+      }).catch(function () { });
     } catch (err) {
       console.warn('Audio non supportato:', err);
     }
@@ -2264,6 +2269,7 @@
     if (state.audioMuted) {
       audioBusyUntilMs = 0;
       stopEssDemoPlayback();
+      stopSoundscapeExcerpt();
       silenceAllVoices(VOICE_ENVELOPE.MUTE_FADE_SEC);
       muteSuspendTimerId = setTimeout(suspendAudioIfIdle, AUDIO_IDLE_CONFIG.MUTE_SUSPEND_DELAY_MS);
     }
@@ -2359,7 +2365,7 @@
         if (audioCtx.state === 'running') {
           onUnlocked();
         }
-      }).catch(function () {});
+      }).catch(function () { });
     }
   }
 
@@ -2409,7 +2415,7 @@
           audioNodes[c.id].currentGain = VOICE_ENVELOPE.SILENT_GAIN;
           audioNodes[c.id].gain.gain.cancelScheduledValues(time);
           audioNodes[c.id].gain.gain.setTargetAtTime(VOICE_ENVELOPE.SILENT_GAIN, time, ramp);
-        } catch (e) {}
+        } catch (e) { }
       }
     });
 
@@ -2418,7 +2424,7 @@
         audioNodes['back-home'].currentGain = VOICE_ENVELOPE.SILENT_GAIN;
         audioNodes['back-home'].gain.gain.cancelScheduledValues(time);
         audioNodes['back-home'].gain.gain.setTargetAtTime(VOICE_ENVELOPE.SILENT_GAIN, time, ramp);
-      } catch (e) {}
+      } catch (e) { }
     }
 
     if (audioNodes['portal-media'] && audioNodes['portal-media'].gain) {
@@ -2426,7 +2432,7 @@
         audioNodes['portal-media'].currentGain = VOICE_ENVELOPE.SILENT_GAIN;
         audioNodes['portal-media'].gain.gain.cancelScheduledValues(time);
         audioNodes['portal-media'].gain.gain.setTargetAtTime(VOICE_ENVELOPE.SILENT_GAIN, time, ramp);
-      } catch (e) {}
+      } catch (e) { }
     }
   }
 
@@ -2808,7 +2814,7 @@
       try {
         essDemoState.activeSource.stop();
         essDemoState.activeSource.disconnect();
-      } catch (e) {}
+      } catch (e) { }
       essDemoState.activeSource = null;
     }
   }
@@ -2996,6 +3002,235 @@
     essDemoState.playheadRafId = requestAnimationFrame(stepPlayhead);
   }
 
+  const SOUNDSCAPE_PLAYBACK_STATE = Object.freeze({
+    IDLE: 'idle',
+    PLAYING: 'playing'
+  });
+
+  const SOUNDSCAPE_PLAYER_CONFIG = Object.freeze({
+    FALLBACK_DURATION_SEC: 30,
+    SEEK_STEPS: 1000,
+    MIN_BAR_PX: 5,
+    BAR_GAP_PX: 2,
+    PLAYHEAD_WIDTH_PX: 2,
+    PLAY_ICON: '▶',
+    PAUSE_ICON: '❚❚',
+    PLAY_LABEL: 'Ascolta',
+    PAUSE_LABEL: 'Pausa',
+    PLAY_ARIA_LABEL: 'Riproduci estratto soundscape di Rimini',
+    PAUSE_ARIA_LABEL: 'Metti in pausa estratto soundscape di Rimini'
+  });
+
+  // Inviluppo RMS normalizzato (48 bande) estratto dal rilievo stereo in Piazza Cavour a Rimini
+  const SOUNDSCAPE_WAVEFORM_PEAKS = Object.freeze([
+    0.26, 0.44, 0.53, 0.58, 0.5, 0.54, 0.55, 0.59,
+    0.54, 0.61, 0.57, 0.57, 0.66, 0.84, 0.68, 0.74,
+    0.64, 0.55, 0.62, 0.69, 0.67, 0.54, 0.58, 0.56,
+    0.52, 0.63, 0.64, 0.66, 0.72, 0.89, 0.79, 0.85,
+    0.99, 0.93, 0.95, 0.79, 0.77, 1.0, 1.0, 0.9,
+    0.59, 0.64, 0.56, 0.71, 0.6, 0.47, 0.32, 0.23
+  ]);
+
+  const soundscapePlayerState = {
+    rafId: null,
+    durationSec: SOUNDSCAPE_PLAYER_CONFIG.FALLBACK_DURATION_SEC
+  };
+
+  function formatAudioTime(seconds) {
+    const safeSec = Math.max(0, Math.floor(seconds || 0));
+    const mins = Math.floor(safeSec / 60);
+    const secs = safeSec % 60;
+    return mins + ':' + (secs < 10 ? '0' + secs : String(secs));
+  }
+
+  function getSoundscapeDurationSec(audioElem) {
+    if (audioElem && Number.isFinite(audioElem.duration) && audioElem.duration > 0) {
+      return audioElem.duration;
+    }
+    return soundscapePlayerState.durationSec || SOUNDSCAPE_PLAYER_CONFIG.FALLBACK_DURATION_SEC;
+  }
+
+  // Disegna le 48 barre RMS del paesaggio sonoro con avanzamento ciano/ambra
+  function drawSoundscapeWaveform(progressRatio) {
+    const canvas = document.getElementById('soundscapeWaveCanvas');
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const w = canvas.width;
+    const h = canvas.height;
+    const clampedProgress = Math.max(0, Math.min(1, progressRatio || 0));
+    const barCount = SOUNDSCAPE_WAVEFORM_PEAKS.length;
+    const gapPx = SOUNDSCAPE_PLAYER_CONFIG.BAR_GAP_PX;
+    const barWidth = Math.max(2, (w - gapPx * (barCount - 1)) / barCount);
+    const stepX = barWidth + gapPx;
+    const activeGrad = ctx.createLinearGradient(0, 0, w, 0);
+    activeGrad.addColorStop(0, '#38bdf8');
+    activeGrad.addColorStop(0.55, '#22d3ee');
+    activeGrad.addColorStop(1, '#fbbf24');
+
+    ctx.clearRect(0, 0, w, h);
+
+    for (let i = 0; i < barCount; i++) {
+      const peak = SOUNDSCAPE_WAVEFORM_PEAKS[i];
+      const barHeight = Math.max(SOUNDSCAPE_PLAYER_CONFIG.MIN_BAR_PX, peak * (h - 8));
+      const x = i * stepX;
+      const y = (h - barHeight) / 2;
+      const isPlayed = ((x + barWidth * 0.5) / w) <= clampedProgress;
+
+      ctx.fillStyle = isPlayed ? activeGrad : 'rgba(148, 163, 184, 0.34)';
+      ctx.fillRect(x, y, barWidth, barHeight);
+    }
+
+    if (clampedProgress > 0 && clampedProgress < 1) {
+      const markerX = clampedProgress * w;
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(markerX - 1, 2, SOUNDSCAPE_PLAYER_CONFIG.PLAYHEAD_WIDTH_PX, h - 4);
+    }
+  }
+
+  function updateSoundscapePlayerUi(playbackState) {
+    const isPlaying = playbackState === SOUNDSCAPE_PLAYBACK_STATE.PLAYING;
+    const card = document.getElementById('phaseSoundscapeCard');
+    const toggleBtn = document.getElementById('btnSoundscapeToggle');
+    const iconEl = document.getElementById('soundscapePlayIcon');
+    const labelEl = document.getElementById('soundscapePlayLabel');
+    const audioElem = document.getElementById('phaseSoundscapeAudio');
+    const seekInput = document.getElementById('soundscapeSeekInput');
+    const timeEl = document.getElementById('soundscapeTimeReadout');
+
+    if (card) card.classList.toggle('is-playing', isPlaying);
+    if (iconEl) iconEl.textContent = isPlaying ? SOUNDSCAPE_PLAYER_CONFIG.PAUSE_ICON : SOUNDSCAPE_PLAYER_CONFIG.PLAY_ICON;
+    if (labelEl) labelEl.textContent = isPlaying ? SOUNDSCAPE_PLAYER_CONFIG.PAUSE_LABEL : SOUNDSCAPE_PLAYER_CONFIG.PLAY_LABEL;
+    if (toggleBtn) {
+      toggleBtn.setAttribute(
+        'aria-label',
+        isPlaying ? SOUNDSCAPE_PLAYER_CONFIG.PAUSE_ARIA_LABEL : SOUNDSCAPE_PLAYER_CONFIG.PLAY_ARIA_LABEL
+      );
+    }
+
+    const totalSec = getSoundscapeDurationSec(audioElem);
+    const currentSec = audioElem ? (audioElem.currentTime || 0) : 0;
+    const ratio = totalSec > 0 ? Math.max(0, Math.min(1, currentSec / totalSec)) : 0;
+
+    if (seekInput) {
+      seekInput.value = String(Math.round(ratio * SOUNDSCAPE_PLAYER_CONFIG.SEEK_STEPS));
+    }
+    if (timeEl) {
+      timeEl.textContent = formatAudioTime(currentSec) + ' / ' + formatAudioTime(totalSec);
+    }
+
+    drawSoundscapeWaveform(ratio);
+  }
+
+  function cancelSoundscapeRaf() {
+    if (!soundscapePlayerState.rafId) return;
+    cancelAnimationFrame(soundscapePlayerState.rafId);
+    soundscapePlayerState.rafId = null;
+  }
+
+  function stopSoundscapeExcerpt() {
+    cancelSoundscapeRaf();
+    const audioElem = document.getElementById('phaseSoundscapeAudio');
+    if (audioElem) {
+      if (!audioElem.paused) audioElem.pause();
+      audioElem.currentTime = 0;
+    }
+    updateSoundscapePlayerUi(SOUNDSCAPE_PLAYBACK_STATE.IDLE);
+  }
+
+  function syncPhaseSoundscapeCard(phaseData) {
+    const card = document.getElementById('phaseSoundscapeCard');
+    const sample = phaseData && phaseData.soundscapeSample ? phaseData.soundscapeSample : null;
+
+    if (!sample) {
+      stopSoundscapeExcerpt();
+      if (card) card.style.display = 'none';
+      return;
+    }
+
+    soundscapePlayerState.durationSec = sample.durationSec || SOUNDSCAPE_PLAYER_CONFIG.FALLBACK_DURATION_SEC;
+
+    const tagEl = document.getElementById('soundscapeCardTag');
+    const metaEl = document.getElementById('soundscapeCardMeta');
+    const captionEl = document.getElementById('soundscapeCardCaption');
+
+    if (tagEl) tagEl.textContent = sample.tag;
+    if (metaEl) metaEl.textContent = sample.meta;
+    if (captionEl) captionEl.textContent = sample.caption;
+    if (card) card.style.display = 'flex';
+
+    const audioElem = document.getElementById('phaseSoundscapeAudio');
+    const initialState = (audioElem && !audioElem.paused)
+      ? SOUNDSCAPE_PLAYBACK_STATE.PLAYING
+      : SOUNDSCAPE_PLAYBACK_STATE.IDLE;
+    updateSoundscapePlayerUi(initialState);
+  }
+
+  function initSoundscapePlayerControls() {
+    const toggleBtn = document.getElementById('btnSoundscapeToggle');
+    const seekInput = document.getElementById('soundscapeSeekInput');
+    const audioElem = document.getElementById('phaseSoundscapeAudio');
+    if (!toggleBtn || !audioElem) return;
+
+    function tickPlayhead() {
+      if (audioElem.paused) {
+        soundscapePlayerState.rafId = null;
+        return;
+      }
+      updateSoundscapePlayerUi(SOUNDSCAPE_PLAYBACK_STATE.PLAYING);
+      soundscapePlayerState.rafId = requestAnimationFrame(tickPlayhead);
+    }
+
+    toggleBtn.addEventListener('click', function () {
+      if (!audioElem.paused) {
+        audioElem.pause();
+        return;
+      }
+
+      stopEssDemoPlayback();
+      audioElem.play().catch(function () {});
+    });
+
+    if (seekInput) {
+      seekInput.addEventListener('input', function () {
+        const totalSec = getSoundscapeDurationSec(audioElem);
+        const targetRatio = Number(seekInput.value) / SOUNDSCAPE_PLAYER_CONFIG.SEEK_STEPS;
+        audioElem.currentTime = Math.max(0, Math.min(totalSec, targetRatio * totalSec));
+
+        const stateNow = audioElem.paused
+          ? SOUNDSCAPE_PLAYBACK_STATE.IDLE
+          : SOUNDSCAPE_PLAYBACK_STATE.PLAYING;
+        updateSoundscapePlayerUi(stateNow);
+      });
+    }
+
+    audioElem.addEventListener('loadedmetadata', function () {
+      const stateNow = audioElem.paused
+        ? SOUNDSCAPE_PLAYBACK_STATE.IDLE
+        : SOUNDSCAPE_PLAYBACK_STATE.PLAYING;
+      updateSoundscapePlayerUi(stateNow);
+    });
+
+    audioElem.addEventListener('play', function () {
+      cancelSoundscapeRaf();
+      updateSoundscapePlayerUi(SOUNDSCAPE_PLAYBACK_STATE.PLAYING);
+      soundscapePlayerState.rafId = requestAnimationFrame(tickPlayhead);
+    });
+
+    audioElem.addEventListener('pause', function () {
+      cancelSoundscapeRaf();
+      updateSoundscapePlayerUi(SOUNDSCAPE_PLAYBACK_STATE.IDLE);
+    });
+
+    audioElem.addEventListener('ended', function () {
+      cancelSoundscapeRaf();
+      audioElem.currentTime = 0;
+      updateSoundscapePlayerUi(SOUNDSCAPE_PLAYBACK_STATE.IDLE);
+    });
+  }
+
   function triggerEssAction(signalType) {
     ensureAudioUnlocked();
     markAudioActive(AUDIO_IDLE_CONFIG.UNLOCK_GRACE_MS);
@@ -3024,7 +3259,7 @@
         if (audioCtx.state === 'running' && essDemoState.activeSignal === signalType) {
           playEssAudioBuffer(signalType, audioSamples, visualSamples, sampleRate);
         }
-      }).catch(function () {});
+      }).catch(function () { });
       return;
     }
 
@@ -3822,7 +4057,7 @@
         if (typeof canvas.setPointerCapture === 'function') {
           try {
             canvas.setPointerCapture(e.pointerId);
-          } catch (_) {}
+          } catch (_) { }
         }
       });
 
@@ -4967,6 +5202,7 @@
       closeRoom3dModal();
     }
     stopEssDemoPlayback();
+    stopSoundscapeExcerpt();
     stopShExplorerAnimation();
     stopLightboxVideo();
     silenceAllVoices(0.02);
@@ -5018,6 +5254,7 @@
 
     resetPortalScrollPosition();
     stopEssDemoPlayback();
+    stopSoundscapeExcerpt();
     stopShExplorerAnimation();
 
     if (audioCtx && audioNodes['portal-media']) {
@@ -5075,6 +5312,7 @@
       }
 
       syncEssWidgetVisibility(phaseData);
+      syncPhaseSoundscapeCard(phaseData);
       syncShExplorerVisibility(phaseData);
       syncPhaseCampaignMap(phaseData);
       syncPhaseSpecsCard(phaseData);
@@ -5416,6 +5654,10 @@
   function renderPortalSection(sectionKey) {
     resetPortalScrollPosition();
     stopEssDemoPlayback();
+    stopSoundscapeExcerpt();
+
+    const soundscapeCard = document.getElementById('phaseSoundscapeCard');
+    if (soundscapeCard) soundscapeCard.style.display = 'none';
 
     const essWidget = document.getElementById('essDemoWidget');
     if (essWidget) essWidget.style.display = 'none';
@@ -6102,6 +6344,7 @@
   // GESTIONE LIGHTBOX (GALLERY & IMMAGINI FASI DEL LABORATORIO)
   // -------------------------------------------------------------------------
   function showLightboxModal() {
+    stopSoundscapeExcerpt();
     const modal = document.getElementById('galleryLightboxModal');
     if (modal) {
       modal.style.display = 'flex';
@@ -6338,7 +6581,7 @@
 
       const playPromise = videoElem.play();
       if (playPromise && typeof playPromise.catch === 'function') {
-        playPromise.catch(function () {});
+        playPromise.catch(function () { });
       }
     } else if (imgElem) {
       stopLightboxVideo();
@@ -6502,6 +6745,7 @@
     if (!url) return;
 
     stopEssDemoPlayback();
+    stopSoundscapeExcerpt();
     stopShExplorerAnimation();
     silenceAllVoices(VOICE_ENVELOPE.SILENCE_FADE_SEC);
 
@@ -6741,7 +6985,7 @@
           if (typeof navigator.vibrate === 'function') {
             navigator.vibrate(SCRUB_CONFIG.HAPTIC_MS);
           }
-        } catch (e) {}
+        } catch (e) { }
       }
 
       updateMobileScrubIndicator(nextCircle);
@@ -6785,7 +7029,7 @@
 
         try {
           soundWavesSvg.setPointerCapture(e.pointerId);
-        } catch (err) {}
+        } catch (err) { }
 
         const soundscapeContainer = document.getElementById('soundscapeContainer');
         if (soundscapeContainer) {
@@ -6817,7 +7061,7 @@
 
         try {
           soundWavesSvg.releasePointerCapture(e.pointerId);
-        } catch (err) {}
+        } catch (err) { }
 
         const selected = mobileScrubState.activeCircle;
         clearMobileScrub();
@@ -7467,6 +7711,7 @@
   document.addEventListener('DOMContentLoaded', function () {
     attachUnlockListeners();
     initAudioPromptControls();
+    initSoundscapePlayerControls();
     renderSvgScene();
     initBackHomeCircle();
     initPortalMediaCircle();
