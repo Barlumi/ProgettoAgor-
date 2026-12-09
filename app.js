@@ -6066,12 +6066,23 @@
     });
   }
 
-  // Aggiorna la scheda delle specifiche tecniche quando prevista dalla fase
+  const PHASE_SPECS_LINK = Object.freeze({
+    ID: 'phaseSpecsLink',
+    CLASS_NAME: 'phase-specs-link',
+    TARGET: '_blank',
+    REL: 'noopener noreferrer'
+  });
+
+  // Aggiorna la scheda delle specifiche tecniche creando il link solo quando presente
   function syncPhaseSpecsCard(phaseData) {
     const card = document.getElementById('phaseSpecsCard');
     const grid = document.getElementById('phaseSpecsGrid');
-    const link = document.getElementById('phaseSpecsLink');
+    const existingLink = document.getElementById(PHASE_SPECS_LINK.ID);
     const bodyElem = document.getElementById('portalBodyText');
+
+    if (existingLink) {
+      existingLink.remove();
+    }
 
     const hasSpecs = Boolean(phaseData && Array.isArray(phaseData.specs) && phaseData.specs.length > 0);
 
@@ -6103,15 +6114,16 @@
       grid.appendChild(item);
     });
 
-    if (link) {
-      if (phaseData.specsLinkUrl) {
-        link.href = phaseData.specsLinkUrl;
-        link.textContent = phaseData.specsLinkLabel || phaseData.specsLinkUrl;
-        link.style.display = 'inline-block';
-      } else {
-        link.style.display = 'none';
-      }
-    }
+    if (!phaseData.specsLinkUrl) return;
+
+    const link = document.createElement('a');
+    link.id = PHASE_SPECS_LINK.ID;
+    link.className = PHASE_SPECS_LINK.CLASS_NAME;
+    link.href = phaseData.specsLinkUrl;
+    link.target = PHASE_SPECS_LINK.TARGET;
+    link.rel = PHASE_SPECS_LINK.REL;
+    link.textContent = phaseData.specsLinkLabel || phaseData.specsLinkUrl;
+    card.appendChild(link);
   }
 
   function renderPortalSection(sectionKey) {
