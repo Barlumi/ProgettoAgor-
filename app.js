@@ -1004,8 +1004,7 @@
             'Prossimi sviluppi: estrazione automatica delle coordinate WFS da scansione 3D, convoluzione IR 3D a bassa latenza, test d\'ascolto inclusivi e apertura della sala a conservatori e istituzioni culturali.'
           ]
         }
-      ],
-      timelineNote: 'Nota sui Work Package: la ripartizione numerata interna degli Obiettivi Realizzativi (OR / WP) depositata nel formulario approvato (PG/2023/312779) non è pubblicata negli atti pubblici della Regione Emilia-Romagna; questa timeline riporta i traguardi ufficiali verificati, le campagne sperimentali e le pubblicazioni del progetto.'
+      ]
     },
     pubblicazioni: {
       category: 'Letteratura Scientifica · 25 Contributi',
