@@ -185,6 +185,12 @@
     IMMEDIATE: 'immediate'
   });
 
+  const PHASE_NAV_LABEL = Object.freeze({
+    NEXT_PHASE: 'Fase Successiva',
+    NEXT_TIMELINE: 'Timeline',
+    NEXT_TIMELINE_ARIA: 'Vai alla Timeline'
+  });
+
   const SECTION_TO_SLUG = Object.freeze({
     [SECTION_KEY.TIMELINE]: ROUTE_SLUG.TIMELINE,
     [SECTION_KEY.GALLERY]: ROUTE_SLUG.GALLERY,
@@ -5265,6 +5271,36 @@
     setTimeout(triggerIntroExpansionRipple, 300);
   }
 
+  // Aggiorna etichetta e attributi accessibili del pulsante Successiva (Fase 5 porta alla Timeline)
+  function syncPhaseNextButton(phaseIndex) {
+    const btnNext = document.getElementById('btnPhaseNext');
+    if (!btnNext) return;
+
+    const isLastPhase = phaseIndex === LAB_PHASES.length - 1;
+    const label = isLastPhase ? PHASE_NAV_LABEL.NEXT_TIMELINE : PHASE_NAV_LABEL.NEXT_PHASE;
+    const ariaLabel = isLastPhase ? PHASE_NAV_LABEL.NEXT_TIMELINE_ARIA : PHASE_NAV_LABEL.NEXT_PHASE;
+
+    btnNext.setAttribute('title', ariaLabel);
+    btnNext.setAttribute('aria-label', ariaLabel);
+
+    const waveLabel = btnNext.querySelector('.btn-wave-label');
+    if (waveLabel) {
+      waveLabel.textContent = label;
+    }
+  }
+
+  // Avanza alla fase successiva del Laboratorio oppure apre la Timeline dopo la Fase 5
+  function navigateToNextLabStep() {
+    const isLastPhase = state.currentPhaseIndex >= LAB_PHASES.length - 1;
+    if (isLastPhase) {
+      openCircularPortal(SECTION_KEY.TIMELINE);
+      return;
+    }
+
+    playPhaseStepSound();
+    renderPortalLabPhase(state.currentPhaseIndex + 1);
+  }
+
   function renderPortalLabPhase(index, transitionMode, urlSyncMode) {
     if (index < 0) index = LAB_PHASES.length - 1;
     if (index >= LAB_PHASES.length) index = 0;
@@ -5369,6 +5405,7 @@
       syncPhaseCampaignMap(phaseData);
       syncPhaseSpecsCard(phaseData);
       syncPhaseMediaStrip(phaseData);
+      syncPhaseNextButton(index);
 
       const btnRoom3D = document.getElementById('btnPhaseRoom3D');
       if (btnRoom3D) {
@@ -7257,8 +7294,7 @@
     if (btnNext) {
       btnNext.addEventListener('click', function () {
         ensureAudioUnlocked();
-        playPhaseStepSound();
-        renderPortalLabPhase(state.currentPhaseIndex + 1);
+        navigateToNextLabStep();
       });
     }
 
@@ -7468,9 +7504,8 @@
           renderPortalSection('gallery');
         }
       } else if (state.portalOpen && e.key === 'ArrowRight') {
-        if (state.activeSection === 'laboratorio') {
-          playPhaseStepSound();
-          renderPortalLabPhase(state.currentPhaseIndex + 1);
+        if (state.activeSection === SECTION_KEY.LABORATORIO) {
+          navigateToNextLabStep();
         } else if (state.activeSection === 'gallery') {
           playPhaseStepSound();
           state.currentGalleryTrioIndex++;
