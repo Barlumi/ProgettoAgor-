@@ -1954,6 +1954,7 @@
     RELEASE_TAU_SEC: 0.24,
     FILTER_TAU_SEC: 0.18,
     SILENCE_FADE_SEC: 0.12,
+    TAB_HIDE_FADE_SEC: 0.03,
     MUTE_FADE_SEC: 0.08,
     UNMUTE_FADE_SEC: 0.12
   });
@@ -1963,8 +1964,39 @@
     REVERB_TAIL_MS: 1850,
     VOICE_RELEASE_TAIL_MS: 1200,
     MUTE_SUSPEND_DELAY_MS: 220,
+    TAB_HIDE_SUSPEND_DELAY_MS: 160,
+    IDLE_TIMER_BUFFER_MS: 60,
     ESS_END_TAIL_MS: 140,
     UNLOCK_GRACE_MS: 600
+  });
+
+  const AUDIO_CTX_STATE = Object.freeze({
+    RUNNING: 'running',
+    SUSPENDED: 'suspended',
+    INTERRUPTED: 'interrupted'
+  });
+
+  const AUDIO_SESSION_TYPE = Object.freeze({
+    PLAYBACK: 'playback'
+  });
+
+  const PAGE_BG_REASON = Object.freeze({
+    HIDDEN: 'hidden',
+    BLUR: 'blur',
+    PAGEHIDE: 'pagehide'
+  });
+
+  const WAVE_RENDER_CONFIG = Object.freeze({
+    REST_AMP_EPS: 0.01,
+    FULL_CIRCLE_EPS: 0.001,
+    POLYLINE_POINTS: 100
+  });
+
+  const SILENT_WAV_SPEC = Object.freeze({
+    SAMPLE_RATE_HZ: 8000,
+    DURATION_SAMPLES: 800,
+    HEADER_BYTES: 44,
+    PCM_CENTER_U8: 128
   });
 
   const CHIME_CONFIG = Object.freeze({
@@ -2009,6 +2041,93 @@
   let audioBusyUntilMs = 0;
   let audioSuspendPending = false;
   let muteSuspendTimerId = null;
+  let idleSuspendTimerId = null;
+  let tabHideSuspendTimerId = null;
+  let legacyIosKeepaliveAudio = null;
+
+  function isAudioContextPaused(ctx) {
+    return Boolean(ctx && (ctx.state === AUDIO_CTX_STATE.SUSPENDED || ctx.state === AUDIO_CTX_STATE.INTERRUPTED));
+  }
+
+  // Imposta la sessione audio iOS su playback per ignorare il selettore hardware silenzioso
+  function configureIosPlaybackAudioSession() {
+    if (typeof navigator === 'undefined' || !navigator.audioSession) return;
+
+    try {
+      if (navigator.audioSession.type !== AUDIO_SESSION_TYPE.PLAYBACK) {
+        navigator.audioSession.type = AUDIO_SESSION_TYPE.PLAYBACK;
+      }
+    } catch (err) { }
+  }
+
+  function needsLegacyIosPlaybackFallback() {
+    if (typeof navigator === 'undefined') return false;
+    if (navigator.audioSession) return false;
+
+    const ua = navigator.userAgent || '';
+    const isIosUa = /iPad|iPhone|iPod/.test(ua);
+    const isIpadOs = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+    return isIosUa || isIpadOs;
+  }
+
+  // Genera un breve WAV silenzioso in PCM a 8 bit per attivare il canale media su iOS legacy
+  function buildSilentWavDataUri() {
+    const dataSize = SILENT_WAV_SPEC.DURATION_SAMPLES;
+    const buffer = new ArrayBuffer(SILENT_WAV_SPEC.HEADER_BYTES + dataSize);
+    const view = new DataView(buffer);
+
+    function writeAscii(offset, text) {
+      for (let i = 0; i < text.length; i++) {
+        view.setUint8(offset + i, text.charCodeAt(i));
+      }
+    }
+
+    writeAscii(0, 'RIFF');
+    view.setUint32(4, 36 + dataSize, true);
+    writeAscii(8, 'WAVE');
+    writeAscii(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, SILENT_WAV_SPEC.SAMPLE_RATE_HZ, true);
+    view.setUint32(28, SILENT_WAV_SPEC.SAMPLE_RATE_HZ, true);
+    view.setUint16(32, 1, true);
+    view.setUint16(34, 8, true);
+    writeAscii(36, 'data');
+    view.setUint32(40, dataSize, true);
+
+    const bytes = new Uint8Array(buffer);
+    bytes.fill(SILENT_WAV_SPEC.PCM_CENTER_U8, SILENT_WAV_SPEC.HEADER_BYTES);
+
+    let binary = '';
+    for (let i = 0; i < bytes.length; i++) {
+      binary += String.fromCharCode(bytes[i]);
+    }
+    return 'data:audio/wav;base64,' + btoa(binary);
+  }
+
+  function startLegacyIosAudioKeepalive() {
+    if (!needsLegacyIosPlaybackFallback() || state.audioMuted) return;
+
+    if (!legacyIosKeepaliveAudio) {
+      legacyIosKeepaliveAudio = new Audio(buildSilentWavDataUri());
+      legacyIosKeepaliveAudio.loop = true;
+      legacyIosKeepaliveAudio.playsInline = true;
+      legacyIosKeepaliveAudio.preload = 'auto';
+    }
+
+    if (legacyIosKeepaliveAudio.paused) {
+      legacyIosKeepaliveAudio.play().catch(function () { });
+    }
+  }
+
+  function stopLegacyIosAudioKeepalive() {
+    if (!legacyIosKeepaliveAudio || legacyIosKeepaliveAudio.paused) return;
+
+    try {
+      legacyIosKeepaliveAudio.pause();
+    } catch (err) { }
+  }
 
   // Estende la finestra di attività audio e riattiva il contesto se era sospeso a riposo
   function markAudioActive(durationMs) {
@@ -2019,9 +2138,24 @@
       muteSuspendTimerId = null;
     }
 
+    if (tabHideSuspendTimerId) {
+      clearTimeout(tabHideSuspendTimerId);
+      tabHideSuspendTimerId = null;
+    }
+
     audioBusyUntilMs = Math.max(audioBusyUntilMs, performance.now() + durationMs);
 
-    if (audioCtx && audioCtx.state === 'suspended' && state.audioUnlockedOnce) {
+    if (idleSuspendTimerId) {
+      clearTimeout(idleSuspendTimerId);
+    }
+    const waitMs = Math.max(0, audioBusyUntilMs - performance.now()) + AUDIO_IDLE_CONFIG.IDLE_TIMER_BUFFER_MS;
+    idleSuspendTimerId = setTimeout(function () {
+      idleSuspendTimerId = null;
+      suspendAudioIfIdle();
+    }, waitMs);
+
+    if (isAudioContextPaused(audioCtx) && state.audioUnlockedOnce) {
+      configureIosPlaybackAudioSession();
       audioCtx.resume().catch(function () { });
     }
   }
@@ -2032,14 +2166,15 @@
 
     markAudioActive(durationMs);
 
-    if (audioCtx.state === 'running') {
+    if (audioCtx.state === AUDIO_CTX_STATE.RUNNING) {
       playFn();
       return;
     }
 
-    if (audioCtx.state === 'suspended') {
+    if (isAudioContextPaused(audioCtx)) {
+      configureIosPlaybackAudioSession();
       audioCtx.resume().then(function () {
-        if (audioCtx && audioCtx.state === 'running' && !state.audioMuted) {
+        if (audioCtx && audioCtx.state === AUDIO_CTX_STATE.RUNNING && !state.audioMuted) {
           playFn();
         }
       }).catch(function () { });
@@ -2123,6 +2258,7 @@
   function initAudioContext() {
     if (audioCtx) return;
     try {
+      configureIosPlaybackAudioSession();
       const AudioContext = window.AudioContext || window.webkitAudioContext;
       if (!AudioContext) return;
       audioCtx = new AudioContext();
@@ -2313,7 +2449,10 @@
       muteSuspendTimerId = null;
     }
 
-    if (!audioCtx) return;
+    if (!audioCtx) {
+      if (state.audioMuted) stopLegacyIosAudioKeepalive();
+      return;
+    }
 
     if (masterGainNode) {
       const targetMaster = state.audioMuted ? VOICE_ENVELOPE.SILENT_GAIN : activeStyle.audio.masterVolume;
@@ -2326,8 +2465,13 @@
 
     if (state.audioMuted) {
       audioBusyUntilMs = 0;
+      if (idleSuspendTimerId) {
+        clearTimeout(idleSuspendTimerId);
+        idleSuspendTimerId = null;
+      }
       stopEssDemoPlayback();
       stopSoundscapeExcerpt();
+      stopLegacyIosAudioKeepalive();
       silenceAllVoices(VOICE_ENVELOPE.MUTE_FADE_SEC);
       muteSuspendTimerId = setTimeout(suspendAudioIfIdle, AUDIO_IDLE_CONFIG.MUTE_SUSPEND_DELAY_MS);
     }
@@ -2392,6 +2536,9 @@
   function ensureAudioUnlocked(callback) {
     if (state.audioMuted) return;
 
+    configureIosPlaybackAudioSession();
+    startLegacyIosAudioKeepalive();
+
     if (!audioCtx) initAudioContext();
     if (!audioCtx) return;
 
@@ -2413,14 +2560,14 @@
       if (typeof callback === 'function') callback();
     }
 
-    if (audioCtx.state === 'running') {
+    if (audioCtx.state === AUDIO_CTX_STATE.RUNNING) {
       onUnlocked();
       return;
     }
 
-    if (audioCtx.state === 'suspended') {
+    if (isAudioContextPaused(audioCtx)) {
       audioCtx.resume().then(function () {
-        if (audioCtx.state === 'running') {
+        if (audioCtx.state === AUDIO_CTX_STATE.RUNNING) {
           onUnlocked();
         }
       }).catch(function () { });
@@ -2491,6 +2638,47 @@
         audioNodes['portal-media'].gain.gain.cancelScheduledValues(time);
         audioNodes['portal-media'].gain.gain.setTargetAtTime(VOICE_ENVELOPE.SILENT_GAIN, time, ramp);
       } catch (e) { }
+    }
+  }
+
+  // Silenzia subito voci e stati hover quando la scheda perde visibilità o focus
+  function handlePageBackgrounded(reason) {
+    galleryCirclesRegistry.forEach(function (gc) {
+      gc.isHovered = false;
+      gc.motionEnergy = 0;
+    });
+
+    silenceAllVoices(VOICE_ENVELOPE.TAB_HIDE_FADE_SEC);
+
+    audioBusyUntilMs = 0;
+    if (idleSuspendTimerId) {
+      clearTimeout(idleSuspendTimerId);
+      idleSuspendTimerId = null;
+    }
+    if (tabHideSuspendTimerId) {
+      clearTimeout(tabHideSuspendTimerId);
+      tabHideSuspendTimerId = null;
+    }
+
+    if (reason === PAGE_BG_REASON.HIDDEN || reason === PAGE_BG_REASON.PAGEHIDE) {
+      stopLegacyIosAudioKeepalive();
+    }
+
+    if (reason === PAGE_BG_REASON.PAGEHIDE) {
+      suspendAudioIfIdle();
+      return;
+    }
+
+    tabHideSuspendTimerId = setTimeout(function () {
+      tabHideSuspendTimerId = null;
+      suspendAudioIfIdle();
+    }, AUDIO_IDLE_CONFIG.TAB_HIDE_SUSPEND_DELAY_MS);
+  }
+
+  function handlePageForegrounded() {
+    if (tabHideSuspendTimerId) {
+      clearTimeout(tabHideSuspendTimerId);
+      tabHideSuspendTimerId = null;
     }
   }
 
@@ -3312,9 +3500,10 @@
     updateEssWidgetUi(signalType, bundle);
     drawEssWaveform(signalType, visualSamples, -1);
 
-    if (audioCtx && audioCtx.state === 'suspended') {
+    if (isAudioContextPaused(audioCtx)) {
+      configureIosPlaybackAudioSession();
       audioCtx.resume().then(function () {
-        if (audioCtx.state === 'running' && essDemoState.activeSignal === signalType) {
+        if (audioCtx.state === AUDIO_CTX_STATE.RUNNING && essDemoState.activeSignal === signalType) {
           playEssAudioBuffer(signalType, audioSamples, visualSamples, sampleRate);
         }
       }).catch(function () { });
@@ -4193,9 +4382,14 @@
 
   // Ricalcola tracce guida e varchi su tutti i cerchi dopo font-load o cambio layout
   function refreshAllCircleGaps() {
+    backHomeDOM.cachedGapHalfAngle = null;
+
     CIRCLES_REGISTRY.forEach(function (c) {
       const dom = circleDOM[c.id];
       if (!dom) return;
+
+      dom.hasRenderedRest = false;
+      dom.hasRenderedHit = false;
 
       const coords = getCircleCoords(c);
       if (dom.guidePath && c.labelText) {
@@ -4363,7 +4557,9 @@
         textElem: textElem,
         textPathElem: textPathElem,
         hitProxy: hitProxy,
-        gapData: { hasGap: false }
+        gapData: { hasGap: false },
+        hasRenderedRest: false,
+        hasRenderedHit: false
       };
     });
 
@@ -4425,11 +4621,33 @@
   // GENERATORE TRACCIATO ARCO CON DISPERSIONE ARMONICA
   // -------------------------------------------------------------------------
   function generateArcPathString(cx, cy, radius, startAngle, endAngle, waveAmp, cycles, speedPhase) {
-    const pointsCount = 100;
-    const pathParts = [];
-
     let totalSpan = endAngle - startAngle;
     while (totalSpan <= 0) totalSpan += Math.PI * 2;
+
+    // A riposo usa archi SVG nativi al posto di 100 segmenti per evitare lavoro superfluo ad ogni frame
+    if (Math.abs(waveAmp) <= WAVE_RENDER_CONFIG.REST_AMP_EPS) {
+      const rFixed = radius.toFixed(2);
+      if (totalSpan >= Math.PI * 2 - WAVE_RENDER_CONFIG.FULL_CIRCLE_EPS) {
+        const cxFixed = cx.toFixed(2);
+        const topY = (cy - radius).toFixed(2);
+        const bottomY = (cy + radius).toFixed(2);
+        return [
+          'M', cxFixed, topY,
+          'A', rFixed, rFixed, 0, 1, 1, cxFixed, bottomY,
+          'A', rFixed, rFixed, 0, 1, 1, cxFixed, topY
+        ].join(' ');
+      }
+
+      const x1 = cx + radius * Math.sin(startAngle);
+      const y1 = cy - radius * Math.cos(startAngle);
+      const x2 = cx + radius * Math.sin(endAngle);
+      const y2 = cy - radius * Math.cos(endAngle);
+      const largeArcFlag = totalSpan > Math.PI ? 1 : 0;
+      return ['M', x1.toFixed(2), y1.toFixed(2), 'A', rFixed, rFixed, 0, largeArcFlag, 1, x2.toFixed(2), y2.toFixed(2)].join(' ');
+    }
+
+    const pointsCount = WAVE_RENDER_CONFIG.POLYLINE_POINTS;
+    const pathParts = [];
 
     for (let i = 0; i <= pointsCount; i++) {
       const frac = i / pointsCount;
@@ -4506,153 +4724,158 @@
   let animTime = 0;
 
   function mainAnimationLoop(timestamp) {
+    if (document.hidden) {
+      requestAnimationFrame(mainAnimationLoop);
+      return;
+    }
+
     animTime = timestamp * 0.003;
 
-    CIRCLES_REGISTRY.forEach(function (c) {
-      const st = state.circles[c.id];
-      const dom = circleDOM[c.id];
-      if (!dom) return;
+    // Quando il portale è aperto i cerchi della Home sono nascosti: aggiorniamoli solo sulla Home
+    if (!state.portalOpen) {
+      CIRCLES_REGISTRY.forEach(function (c) {
+        const st = state.circles[c.id];
+        const dom = circleDOM[c.id];
+        if (!dom) return;
 
-      const coords = getCircleCoords(c);
+        // 1. Passaggio del mouse: energia di moto per le ondine
+        st.motionEnergy = Math.max(0, st.motionEnergy - activeStyle.dynamics.energyDecay);
+        const isAtRest = st.motionEnergy === 0 && !st.isHovered;
 
-      // Parametri dinamici derivati dallo Stile attivo
-      const waveProfile = activeStyle.dynamics.circleWaves[c.id] || { cycles: 12, speed: 2.0 };
-      const cycles = waveProfile.cycles;
-      const speed = waveProfile.speed;
+        if (!isAtRest || !dom.hasRenderedRest) {
+          const coords = getCircleCoords(c);
+          const waveProfile = activeStyle.dynamics.circleWaves[c.id] || { cycles: 12, speed: 2.0 };
+          const cycles = waveProfile.cycles;
+          const speed = waveProfile.speed;
+          const waveAmplitude = st.motionEnergy * activeStyle.dynamics.maxWaveAmp;
 
-      // 1. Passaggio del mouse: energia di moto per le ondine
-      st.motionEnergy = Math.max(0, st.motionEnergy - activeStyle.dynamics.energyDecay);
-      const waveAmplitude = st.motionEnergy * activeStyle.dynamics.maxWaveAmp;
-
-      // 2. Hover stazionario: pulsazione ritmica in-out
-      let radiusOffset = 0;
-      if (st.isHovered) {
-        radiusOffset = Math.sin(animTime * activeStyle.dynamics.hoverPulseSpeed) * activeStyle.dynamics.hoverPulseRadius;
-      }
-      const currentRadius = coords.radius + radiusOffset;
-
-      // 3. Generazione tracciato cerchio aperto principale
-      let dVisible = '';
-      let dStrandInner = '';
-      let dStrandOuter = '';
-      let dHit = '';
-
-      if (dom.gapData.hasGap) {
-        // Linea principale
-        dVisible = generateArcPathString(
-          coords.cx,
-          coords.cy,
-          currentRadius,
-          dom.gapData.arcStartAngle,
-          dom.gapData.arcEndAngle,
-          waveAmplitude,
-          cycles,
-          animTime * speed
-        );
-
-        // Filamento armonico interno (leggermente sfasato)
-        dStrandInner = generateArcPathString(
-          coords.cx,
-          coords.cy,
-          currentRadius - 2.5,
-          dom.gapData.arcStartAngle,
-          dom.gapData.arcEndAngle,
-          waveAmplitude * 0.7,
-          cycles,
-          animTime * speed + 0.6
-        );
-
-        // Filamento armonico esterno (leggermente sfasato)
-        dStrandOuter = generateArcPathString(
-          coords.cx,
-          coords.cy,
-          currentRadius + 2.5,
-          dom.gapData.arcStartAngle,
-          dom.gapData.arcEndAngle,
-          waveAmplitude * 0.7,
-          cycles,
-          animTime * speed - 0.6
-        );
-
-        if (dom.guidePath) {
-          const dGuide = generateTextGuideArc(
-            coords.cx,
-            coords.cy,
-            currentRadius,
-            dom.gapData.centerAngle,
-            c.labelText,
-            dom.gapData.gapHalfAngle
-          );
-          dom.guidePath.setAttribute('d', dGuide);
-        }
-
-        dHit = generateArcPathString(coords.cx, coords.cy, coords.radius, 0, Math.PI * 2, 0, 1, 0);
-      } else {
-        dVisible = generateArcPathString(
-          coords.cx,
-          coords.cy,
-          currentRadius,
-          0,
-          Math.PI * 2,
-          waveAmplitude,
-          cycles,
-          animTime * speed
-        );
-        dStrandInner = generateArcPathString(
-          coords.cx,
-          coords.cy,
-          currentRadius - 2.5,
-          0,
-          Math.PI * 2,
-          waveAmplitude * 0.7,
-          cycles,
-          animTime * speed + 0.6
-        );
-        dStrandOuter = generateArcPathString(
-          coords.cx,
-          coords.cy,
-          currentRadius + 2.5,
-          0,
-          Math.PI * 2,
-          waveAmplitude * 0.7,
-          cycles,
-          animTime * speed - 0.6
-        );
-        dHit = dVisible;
-      }
-
-      dom.pathVis.setAttribute('d', dVisible);
-      dom.strandA.setAttribute('d', dStrandInner);
-      dom.strandB.setAttribute('d', dStrandOuter);
-      dom.hitProxy.setAttribute('d', dHit);
-
-      if (st.isHovered) {
-        dom.pathVis.style.strokeWidth = (1.6 + Math.sin(animTime * activeStyle.dynamics.hoverPulseSpeed) * 0.8).toFixed(2);
-        dom.strandA.style.opacity = '0.55';
-        dom.strandB.style.opacity = '0.55';
-      } else {
-        dom.pathVis.style.strokeWidth = '';
-        dom.strandA.style.opacity = '';
-        dom.strandB.style.opacity = '';
-      }
-
-      // 4. Modulazione sonora armonica dei cerchi della Home
-      if (audioCtx && audioNodes[c.id]) {
-        const voice = audioNodes[c.id];
-        const isHoverAudioSuppressed = performance.now() < state.suppressHoverAudioUntil;
-        if (state.portalOpen || state.audioMuted || isHoverAudioSuppressed) {
-          // Quando si è in una pagina interna, l'audio è spento o durante la propagazione di ritorno alla home,
-          // i cerchi della Home non devono produrre suoni di passaggio del mouse
-          if ((voice.currentGain || VOICE_ENVELOPE.SILENT_GAIN) !== VOICE_ENVELOPE.SILENT_GAIN) {
-            voice.currentGain = VOICE_ENVELOPE.SILENT_GAIN;
-            voice.gain.gain.setTargetAtTime(VOICE_ENVELOPE.SILENT_GAIN, audioCtx.currentTime, VOICE_ENVELOPE.SILENCE_FADE_SEC);
+          // 2. Hover stazionario: pulsazione ritmica in-out
+          let radiusOffset = 0;
+          if (st.isHovered) {
+            radiusOffset = Math.sin(animTime * activeStyle.dynamics.hoverPulseSpeed) * activeStyle.dynamics.hoverPulseRadius;
           }
-        } else {
-          const combinedIntensity = Math.min(1.0, st.motionEnergy * 1.2 + (st.isHovered ? 0.4 : 0));
-          modulateHarmonicVoice(voice, combinedIntensity);
+          const currentRadius = coords.radius + radiusOffset;
+
+          // 3. Generazione tracciato cerchio aperto principale
+          let dVisible = '';
+          let dStrandInner = '';
+          let dStrandOuter = '';
+
+          if (dom.gapData.hasGap) {
+            dVisible = generateArcPathString(
+              coords.cx,
+              coords.cy,
+              currentRadius,
+              dom.gapData.arcStartAngle,
+              dom.gapData.arcEndAngle,
+              waveAmplitude,
+              cycles,
+              animTime * speed
+            );
+            dStrandInner = generateArcPathString(
+              coords.cx,
+              coords.cy,
+              currentRadius - 2.5,
+              dom.gapData.arcStartAngle,
+              dom.gapData.arcEndAngle,
+              waveAmplitude * 0.7,
+              cycles,
+              animTime * speed + 0.6
+            );
+            dStrandOuter = generateArcPathString(
+              coords.cx,
+              coords.cy,
+              currentRadius + 2.5,
+              dom.gapData.arcStartAngle,
+              dom.gapData.arcEndAngle,
+              waveAmplitude * 0.7,
+              cycles,
+              animTime * speed - 0.6
+            );
+
+            if (dom.guidePath) {
+              const dGuide = generateTextGuideArc(
+                coords.cx,
+                coords.cy,
+                currentRadius,
+                dom.gapData.centerAngle,
+                c.labelText,
+                dom.gapData.gapHalfAngle
+              );
+              dom.guidePath.setAttribute('d', dGuide);
+            }
+          } else {
+            dVisible = generateArcPathString(
+              coords.cx,
+              coords.cy,
+              currentRadius,
+              0,
+              Math.PI * 2,
+              waveAmplitude,
+              cycles,
+              animTime * speed
+            );
+            dStrandInner = generateArcPathString(
+              coords.cx,
+              coords.cy,
+              currentRadius - 2.5,
+              0,
+              Math.PI * 2,
+              waveAmplitude * 0.7,
+              cycles,
+              animTime * speed + 0.6
+            );
+            dStrandOuter = generateArcPathString(
+              coords.cx,
+              coords.cy,
+              currentRadius + 2.5,
+              0,
+              Math.PI * 2,
+              waveAmplitude * 0.7,
+              cycles,
+              animTime * speed - 0.6
+            );
+          }
+
+          dom.pathVis.setAttribute('d', dVisible);
+          dom.strandA.setAttribute('d', dStrandInner);
+          dom.strandB.setAttribute('d', dStrandOuter);
+
+          if (!dom.hasRenderedHit) {
+            const dHit = generateArcPathString(coords.cx, coords.cy, coords.radius, 0, Math.PI * 2, 0, 1, 0);
+            dom.hitProxy.setAttribute('d', dHit);
+            dom.hasRenderedHit = true;
+          }
+
+          if (st.isHovered) {
+            dom.pathVis.style.strokeWidth = (1.6 + Math.sin(animTime * activeStyle.dynamics.hoverPulseSpeed) * 0.8).toFixed(2);
+            dom.strandA.style.opacity = '0.55';
+            dom.strandB.style.opacity = '0.55';
+          } else {
+            dom.pathVis.style.strokeWidth = '';
+            dom.strandA.style.opacity = '';
+            dom.strandB.style.opacity = '';
+          }
+
+          dom.hasRenderedRest = isAtRest;
         }
-      }
-    });
+
+        // 4. Modulazione sonora armonica dei cerchi della Home
+        if (audioCtx && audioNodes[c.id]) {
+          const voice = audioNodes[c.id];
+          const isHoverAudioSuppressed = performance.now() < state.suppressHoverAudioUntil;
+          if (state.audioMuted || isHoverAudioSuppressed) {
+            if ((voice.currentGain || VOICE_ENVELOPE.SILENT_GAIN) !== VOICE_ENVELOPE.SILENT_GAIN) {
+              voice.currentGain = VOICE_ENVELOPE.SILENT_GAIN;
+              voice.gain.gain.setTargetAtTime(VOICE_ENVELOPE.SILENT_GAIN, audioCtx.currentTime, VOICE_ENVELOPE.SILENCE_FADE_SEC);
+            }
+          } else {
+            const combinedIntensity = Math.min(1.0, st.motionEnergy * 1.2 + (st.isHovered ? 0.4 : 0));
+            modulateHarmonicVoice(voice, combinedIntensity);
+          }
+        }
+      });
+    }
 
     // 5. Animazione del cerchio rotante "Torna alla Home" e dell'immagine
     if (state.portalOpen) {
@@ -4762,6 +4985,9 @@
       closeCircularPortal();
     });
 
+    const staticHitPath = generateArcPathString(80, 80, 54, 0, Math.PI * 2, 0, 1, 0);
+    hitProxy.setAttribute('d', staticHitPath);
+
     backHomeDOM.group = group;
     backHomeDOM.strandA = strandA;
     backHomeDOM.strandB = strandB;
@@ -4769,6 +4995,7 @@
     backHomeDOM.guidePath = guidePath;
     backHomeDOM.textElem = textElem;
     backHomeDOM.hitProxy = hitProxy;
+    backHomeDOM.cachedGapHalfAngle = null;
   }
 
   function animateBackHomeCircle() {
@@ -4799,13 +5026,11 @@
     const dStrandInner = generateArcPathString(cx, cy, currentRadius - 2.5, gapData.arcStartAngle, gapData.arcEndAngle, waveAmp * 0.7, 12, animTime * 2.0 + 0.6);
     const dStrandOuter = generateArcPathString(cx, cy, currentRadius + 2.5, gapData.arcStartAngle, gapData.arcEndAngle, waveAmp * 0.7, 12, animTime * 2.0 - 0.6);
     const dGuide = generateTextGuideArc(cx, cy, currentRadius, centerAngle, labelText, gapData.gapHalfAngle);
-    const dHit = generateArcPathString(cx, cy, baseRadius, 0, Math.PI * 2, 0, 1, 0);
 
     dom.pathVis.setAttribute('d', dVisible);
     dom.strandA.setAttribute('d', dStrandInner);
     dom.strandB.setAttribute('d', dStrandOuter);
     dom.guidePath.setAttribute('d', dGuide);
-    dom.hitProxy.setAttribute('d', dHit);
 
     if (backHomeState.isHovered) {
       dom.pathVis.style.strokeWidth = (1.6 + Math.sin(animTime * activeStyle.dynamics.hoverPulseSpeed) * 0.8).toFixed(2);
@@ -4825,23 +5050,31 @@
   }
 
   function computeCircleGapArcDynamic(radius, labelText, centerAngle, textElem) {
-    const fallbackWidth = labelText.length * CIRCLE_GAP_CONFIG.BACK_HOME_FALLBACK_CHAR_PX;
-    let measuredWidth = 0;
+    let gapHalfAngle = backHomeDOM.cachedGapHalfAngle;
 
-    if (textElem && typeof textElem.getComputedTextLength === 'function') {
-      try {
-        measuredWidth = textElem.getComputedTextLength();
-      } catch (err) {
-        measuredWidth = 0;
+    if (typeof gapHalfAngle !== 'number' || gapHalfAngle <= 0) {
+      const fallbackWidth = labelText.length * CIRCLE_GAP_CONFIG.BACK_HOME_FALLBACK_CHAR_PX;
+      let measuredWidth = 0;
+
+      if (textElem && typeof textElem.getComputedTextLength === 'function') {
+        try {
+          measuredWidth = textElem.getComputedTextLength();
+        } catch (err) {
+          measuredWidth = 0;
+        }
+      }
+
+      const textPxWidth = measuredWidth > 0
+        ? Math.max(measuredWidth * CIRCLE_GAP_CONFIG.HOVER_BOLD_FACTOR, fallbackWidth * 0.85)
+        : fallbackWidth;
+      const totalGapPx = textPxWidth + CIRCLE_GAP_CONFIG.BACK_HOME_PADDING_PX * 2;
+      const rawHalfAngle = (totalGapPx / 2) / radius;
+      gapHalfAngle = Math.min(CIRCLE_GAP_CONFIG.MAX_GAP_HALF_ANGLE, rawHalfAngle);
+
+      if (measuredWidth > 0) {
+        backHomeDOM.cachedGapHalfAngle = gapHalfAngle;
       }
     }
-
-    const textPxWidth = measuredWidth > 0
-      ? Math.max(measuredWidth * CIRCLE_GAP_CONFIG.HOVER_BOLD_FACTOR, fallbackWidth * 0.85)
-      : fallbackWidth;
-    const totalGapPx = textPxWidth + CIRCLE_GAP_CONFIG.BACK_HOME_PADDING_PX * 2;
-    const rawHalfAngle = (totalGapPx / 2) / radius;
-    const gapHalfAngle = Math.min(CIRCLE_GAP_CONFIG.MAX_GAP_HALF_ANGLE, rawHalfAngle);
 
     return {
       hasGap: true,
@@ -4902,47 +5135,54 @@
     portalMediaDOM.strandB = strandB;
     portalMediaDOM.pathVis = pathVis;
     portalMediaDOM.hitProxy = hitProxy;
+    portalMediaDOM.hasRenderedRest = false;
   }
 
   function animatePortalMediaCircle() {
     const dom = portalMediaDOM;
     if (!dom.pathVis) return;
 
-    // Centro e raggio tarati sul viewBox 0 0 440 440 (Cornice più grande con padding di stacco)
-    const cx = 220;
-    const cy = 220;
-    const baseRadius = 210;
-
     mediaWaveState.motionEnergy = Math.max(0, mediaWaveState.motionEnergy - activeStyle.dynamics.energyDecay);
-    const waveAmp = mediaWaveState.motionEnergy * activeStyle.dynamics.maxWaveAmp;
+    const isAtRest = mediaWaveState.motionEnergy === 0 && !mediaWaveState.isHovered;
 
-    let radiusOffset = 0;
-    if (mediaWaveState.isHovered) {
-      radiusOffset = Math.sin(animTime * activeStyle.dynamics.hoverPulseSpeed) * activeStyle.dynamics.hoverPulseRadius;
-    }
-    const currentRadius = baseRadius + radiusOffset;
+    if (!isAtRest || !dom.hasRenderedRest) {
+      // Centro e raggio tarati sul viewBox 0 0 440 440 (Cornice più grande con padding di stacco)
+      const cx = 220;
+      const cy = 220;
+      const baseRadius = 210;
+      const waveAmp = mediaWaveState.motionEnergy * activeStyle.dynamics.maxWaveAmp;
 
-    const cycles = 18;
-    const speed = 1.8;
+      let radiusOffset = 0;
+      if (mediaWaveState.isHovered) {
+        radiusOffset = Math.sin(animTime * activeStyle.dynamics.hoverPulseSpeed) * activeStyle.dynamics.hoverPulseRadius;
+      }
+      const currentRadius = baseRadius + radiusOffset;
 
-    const dVisible = generateArcPathString(cx, cy, currentRadius, 0, Math.PI * 2, waveAmp, cycles, animTime * speed);
-    const dStrandInner = generateArcPathString(cx, cy, currentRadius - 2.5, 0, Math.PI * 2, waveAmp * 0.7, cycles, animTime * speed + 0.6);
-    const dStrandOuter = generateArcPathString(cx, cy, currentRadius + 2.5, 0, Math.PI * 2, waveAmp * 0.7, cycles, animTime * speed - 0.6);
-    const dHit = dVisible;
+      const cycles = 18;
+      const speed = 1.8;
 
-    dom.pathVis.setAttribute('d', dVisible);
-    dom.strandA.setAttribute('d', dStrandInner);
-    dom.strandB.setAttribute('d', dStrandOuter);
-    dom.hitProxy.setAttribute('d', dHit);
+      const dVisible = generateArcPathString(cx, cy, currentRadius, 0, Math.PI * 2, waveAmp, cycles, animTime * speed);
+      const dStrandInner = generateArcPathString(cx, cy, currentRadius - 2.5, 0, Math.PI * 2, waveAmp * 0.7, cycles, animTime * speed + 0.6);
+      const dStrandOuter = generateArcPathString(cx, cy, currentRadius + 2.5, 0, Math.PI * 2, waveAmp * 0.7, cycles, animTime * speed - 0.6);
 
-    if (mediaWaveState.isHovered) {
-      dom.pathVis.style.strokeWidth = (1.6 + Math.sin(animTime * activeStyle.dynamics.hoverPulseSpeed) * 0.8).toFixed(2);
-      dom.strandA.style.opacity = '0.65';
-      dom.strandB.style.opacity = '0.65';
-    } else {
-      dom.pathVis.style.strokeWidth = '';
-      dom.strandA.style.opacity = '';
-      dom.strandB.style.opacity = '';
+      dom.pathVis.setAttribute('d', dVisible);
+      dom.strandA.setAttribute('d', dStrandInner);
+      dom.strandB.setAttribute('d', dStrandOuter);
+      if (!dom.hasRenderedRest) {
+        dom.hitProxy.setAttribute('d', generateArcPathString(cx, cy, baseRadius, 0, Math.PI * 2, 0, 1, 0));
+      }
+
+      if (mediaWaveState.isHovered) {
+        dom.pathVis.style.strokeWidth = (1.6 + Math.sin(animTime * activeStyle.dynamics.hoverPulseSpeed) * 0.8).toFixed(2);
+        dom.strandA.style.opacity = '0.65';
+        dom.strandB.style.opacity = '0.65';
+      } else {
+        dom.pathVis.style.strokeWidth = '';
+        dom.strandA.style.opacity = '';
+        dom.strandB.style.opacity = '';
+      }
+
+      dom.hasRenderedRest = isAtRest;
     }
 
     // Modulazione sonora armonica
@@ -4960,7 +5200,11 @@
   function animateGalleryCircles() {
     galleryCirclesRegistry.forEach(function (gc, idx) {
       if (!gc.pathVis) return;
+
       gc.motionEnergy = Math.max(0, gc.motionEnergy - activeStyle.dynamics.energyDecay);
+      const isAtRest = gc.motionEnergy === 0 && !gc.isHovered;
+      if (isAtRest && gc.hasRenderedRest) return;
+
       const waveAmp = gc.motionEnergy * activeStyle.dynamics.maxWaveAmp;
 
       let radiusOffset = 0;
@@ -4978,7 +5222,9 @@
       gc.pathVis.setAttribute('d', dVisible);
       gc.strandA.setAttribute('d', dStrandInner);
       gc.strandB.setAttribute('d', dStrandOuter);
-      gc.hitProxy.setAttribute('d', dVisible);
+      if (!gc.hasRenderedRest) {
+        gc.hitProxy.setAttribute('d', generateArcPathString(gc.cx, gc.cy, gc.radius, 0, Math.PI * 2, 0, 1, 0));
+      }
 
       if (gc.isHovered) {
         gc.pathVis.style.strokeWidth = '2.2';
@@ -4989,6 +5235,8 @@
         gc.strandA.style.opacity = '';
         gc.strandB.style.opacity = '';
       }
+
+      gc.hasRenderedRest = isAtRest;
     });
   }
 
@@ -5286,6 +5534,12 @@
     if (soundscapeContainer) {
       soundscapeContainer.classList.remove('zoomed-in');
     }
+
+    CIRCLES_REGISTRY.forEach(function (c) {
+      if (circleDOM[c.id]) {
+        circleDOM[c.id].hasRenderedRest = false;
+      }
+    });
 
     state.portalOpen = false;
     updateHeaderActiveStates();
@@ -6066,7 +6320,8 @@
           strandB: strandB,
           hitProxy: hitProxy,
           isHovered: false,
-          motionEnergy: 0
+          motionEnergy: 0,
+          hasRenderedRest: false
         };
 
         hitProxy.addEventListener('pointerenter', function () {
@@ -6228,7 +6483,8 @@
             strandB: strandB,
             hitProxy: hitProxy,
             isHovered: false,
-            motionEnergy: 0
+            motionEnergy: 0,
+            hasRenderedRest: false
           };
 
           hitProxy.addEventListener('pointerenter', function () {
@@ -7800,6 +8056,26 @@
 
     window.addEventListener('popstate', handleHistoryNavigation);
     window.addEventListener('hashchange', handleHistoryNavigation);
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) {
+        clearMobileScrub();
+        handlePageBackgrounded(PAGE_BG_REASON.HIDDEN);
+        return;
+      }
+
+      handlePageForegrounded();
+    });
+
+    window.addEventListener('blur', function () {
+      clearMobileScrub();
+      handlePageBackgrounded(PAGE_BG_REASON.BLUR);
+    });
+
+    window.addEventListener('pagehide', function () {
+      clearMobileScrub();
+      handlePageBackgrounded(PAGE_BG_REASON.PAGEHIDE);
+    });
   }
 
   // -------------------------------------------------------------------------

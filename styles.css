@@ -100,9 +100,7 @@ html, body {
 }
 
 .site-body.portal-open .main-header {
-  background: rgba(3, 7, 18, 0.92);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: rgba(3, 7, 18, 0.96);
   border-bottom: 1px solid rgba(56, 189, 248, 0.14);
   pointer-events: auto;
 }
@@ -494,9 +492,7 @@ html, body {
   pointer-events: none;
   visibility: hidden;
   transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.65s ease;
-  background: radial-gradient(circle at center, rgba(3, 7, 18, 0.88) 0%, rgba(3, 7, 18, 0.98) 100%);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: radial-gradient(circle at center, rgba(3, 7, 18, 0.96) 0%, rgba(3, 7, 18, 0.99) 100%);
   overflow: hidden;
 }
 
@@ -519,6 +515,8 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
+  contain: layout style paint;
+  will-change: transform;
   transition: transform 0.25s ease;
 }
 
@@ -548,6 +546,8 @@ html, body {
   width: 100%;
   height: 100vh;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
   padding: 6.75rem 3.5rem 3rem 3.5rem;
   box-sizing: border-box;
   display: flex;
