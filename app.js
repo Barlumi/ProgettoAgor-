@@ -204,6 +204,14 @@
     credits: SECTION_KEY.CREDITS
   });
 
+  const PHASE3_MEDIA_INDEX = Object.freeze({
+    PARMA_DUOMO_MAP: 0,
+    TREPPONTI_BOUNCE_MAP: 1,
+    PARMA_LOUDNESS_CHART: 2
+  });
+
+  const INLINE_MEDIA_BTN_CLASS = 'portal-inline-media-btn';
+
   // -------------------------------------------------------------------------
   // DATI DETTAGLIATI PROGETTO AGORÀ (CIRI-EC Università di Bologna)
   // -------------------------------------------------------------------------
@@ -484,7 +492,17 @@
       body: [
         'Come si fa a descrivere un paesaggio sonoro che arriva da ogni direzione — davanti, dietro, dai lati e dall\'alto — senza legarlo a un unico impianto di casse? Il progetto utilizza le armoniche sferiche: figure matematiche tridimensionali che combinano i segnali delle 64 capsule dell\'Eigenmike per rappresentare con precisione la provenienza e l\'intensità dei suoni tutto intorno all\'ascoltatore.',
         'Combinando queste forme elementari in 16 canali direzionali secondo lo standard Ambisonics di terzo ordine, la registrazione diventa un formato universale indipendente dai diffusori: la stessa scena può essere riascoltata in cuffia, su impianti audio domestici o in una sala immersiva con decine di altoparlanti.',
-        'La stessa rappresentazione spaziale permette inoltre di rendere visibile il suono. Sovrapponendo l\'energia acustica alle fotografie panoramiche a 360° si ottengono mappe a colori che mostrano dove nascono voci, passi e riflessioni sulle facciate storiche, oltre a profili dell\'intensità percepita nel tempo che confrontano luoghi vivaci come Piazza Garibaldi con spazi quieti come Piazza Duomo o Piazzale della Pilotta.'
+        {
+          parts: [
+            'La stessa rappresentazione spaziale permette anche di rendere visibile il suono. Sovrapponendo l\'energia sonora alle fotografie panoramiche a 360° si ottengono ',
+            { label: 'mappe a colori', mediaIndex: PHASE3_MEDIA_INDEX.PARMA_DUOMO_MAP },
+            ' che mostrano da dove provengono i suoni e come ',
+            { label: 'rimbalzano sulle facciate degli edifici storici', mediaIndex: PHASE3_MEDIA_INDEX.TREPPONTI_BOUNCE_MAP },
+            '. Dai rilievi si ricavano inoltre ',
+            { label: 'profili del volume percepito nel tempo', mediaIndex: PHASE3_MEDIA_INDEX.PARMA_LOUDNESS_CHART },
+            ' che consentono di confrontare — per esempio a Parma — piazze vivaci come Piazza Garibaldi con spazi più quieti come Piazza Duomo o Piazzale della Pilotta.'
+          ]
+        }
       ],
       image: 'assets/gallery/image28.webp',
       imageCaption: 'Le 16 armoniche sferiche: forme 3D elementari usate per catturare e ricostruire la direzione di ogni suono nello spazio.',
@@ -494,15 +512,15 @@
         { label: 'Formato Audio 3D', value: 'Ambisonics 3° ordine · 16 canali universali' },
         { label: 'Microfono Sferico', value: '64 capsule per catturare ogni direzione' },
         { label: 'Visualizzazione', value: 'Mappe a colori sovrapposte a foto 360°' },
-        { label: 'Analisi Percettiva', value: 'Profili di volume percepito e prime riflessioni' }
+        { label: 'Analisi Percettiva', value: 'Volume percepito ed echi sulle facciate' }
       ],
       mediaStripTag: 'Mappe 3D, Volume & Direzione del Suono',
       mediaActionLabel: 'Mappe & Video',
       mediaLightboxTag: 'Armoniche Sferiche & Mappe 3D · Fase 3',
       mediaGallery: [
         {
-          title: 'Mappa Acustica 3D a Colori su Foto 360° (Parma)',
-          shortLabel: 'Mappa 3D Parma',
+          title: 'Mappa Sonora 3D a Colori — Piazza Duomo (Parma)',
+          shortLabel: 'Piazza Duomo 3D',
           badge: MEDIA_BADGE.MAP,
           mediaType: MEDIA_TYPE.IMAGE,
           image: 'assets/gallery/image29.webp',
@@ -510,8 +528,8 @@
           featured: true
         },
         {
-          title: 'Mappa delle Prime Riflessioni (Trepponti, Comacchio)',
-          shortLabel: 'Riflessioni 80ms',
+          title: 'Come Rimbalza il Suono — Trepponti (Comacchio)',
+          shortLabel: 'Rimbalzi 80ms',
           badge: MEDIA_BADGE.MAP,
           mediaType: MEDIA_TYPE.IMAGE,
           image: 'assets/gallery/image33.webp',
@@ -519,8 +537,8 @@
           featured: true
         },
         {
-          title: 'Confronto del Volume Percepito nel Tempo',
-          shortLabel: 'Volume Percepito',
+          title: 'Volume Percepito: Garibaldi, Duomo e Pilotta (Parma)',
+          shortLabel: 'Confronto Parma',
           badge: MEDIA_BADGE.NONE,
           mediaType: MEDIA_TYPE.IMAGE,
           image: 'assets/gallery/image30.webp',
@@ -5291,12 +5309,44 @@
         titleElem.style.opacity = '1';
       }
 
+      // Costruisce un paragrafo di fase supportando collegamenti inline verso i media della lightbox
+      function appendPhaseBodyParagraph(container, entry) {
+        const p = document.createElement('p');
+
+        if (typeof entry === 'string') {
+          p.textContent = entry;
+          container.appendChild(p);
+          return;
+        }
+
+        if (!entry || !Array.isArray(entry.parts)) return;
+
+        entry.parts.forEach(function (part) {
+          if (typeof part === 'string') {
+            p.appendChild(document.createTextNode(part));
+            return;
+          }
+
+          if (!part || !part.label || typeof part.mediaIndex !== 'number') return;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = INLINE_MEDIA_BTN_CLASS;
+          btn.textContent = `${part.label} ↗`;
+          btn.addEventListener('click', function () {
+            ensureAudioUnlocked();
+            openPhaseMediaLightbox(part.mediaIndex);
+          });
+          p.appendChild(btn);
+        });
+
+        container.appendChild(p);
+      }
+
       if (bodyElem) {
         bodyElem.innerHTML = '';
-        phaseData.body.forEach(function (pText) {
-          const p = document.createElement('p');
-          p.textContent = pText;
-          bodyElem.appendChild(p);
+        phaseData.body.forEach(function (entry) {
+          appendPhaseBodyParagraph(bodyElem, entry);
         });
         bodyElem.style.opacity = '1';
       }
