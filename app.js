@@ -224,8 +224,8 @@
         tag: 'Estratto Soundscape · Rimini',
         meta: 'Piazza Cavour · Stereo 48 kHz · 0:30',
         caption: 'Estratto di 30 secondi del paesaggio sonoro registrato in Piazza Cavour a Rimini (consigliato l\'ascolto in cuffia).',
-        webmSrc: 'assets/audio/rimini_soundscape_excerpt.webm',
-        m4aSrc: 'assets/audio/rimini_soundscape_excerpt.m4a',
+        webmSrc: 'assets/audio/rimini_soundscape_excerpt.webm?v=2',
+        m4aSrc: 'assets/audio/rimini_soundscape_excerpt.m4a?v=2',
         durationSec: 30
       },
       mediaStripTag: 'Mappe & Foto sul Campo · 5 Città',
@@ -376,8 +376,9 @@
       tag: 'Fase 2',
       title: 'Fase 2: Risposta all\'Impulso e Metodo ESS',
       body: [
-        'Facciate, colonne e portici riflettono il suono definendo l\'acustica di ogni piazza. Le misure seguono lo standard ISO 3382, applicando allo spazio aperto sweep esponenziali (ESS) da 15 s su catena digitale Dante (scheda RME Digiface Dante, amplificatore Classe D a 32 canali) e sorgenti omnidirezionali MIMO: dodecaedro DodecMIMO a 12 trasduttori, sorgente sferica Chiesi a 32 canali e Look Line SL203AC.',
-        'La deconvoluzione con filtro inverso separa le distorsioni armoniche e restituisce risposte all\'impulso 3D ad alto rapporto segnale/rumore (540.000 campioni dopo trimming). A Parma (Piazzale San Francesco, 2 sorgenti × 6 microfoni su 4,03–37,40 m), Rimini (T30 ≈ 1,6 s) e Comacchio Trepponti (9 posizioni, T30 = 1,4–1,9 s), i parametri EDT, T30, C80 e G(r) rivelano un comportamento acustico assimilabile a sale da concerto.'
+        'Facciate, colonne e portici riflettono il suono definendo l\'acustica di ogni piazza. Le misure seguono lo standard ISO 3382, applicando allo spazio aperto sweep esponenziali (ESS) da 15 s su catena digitale Dante e sorgenti MIMO: dodecaedro a 12 trasduttori basato su Look Line SL203AC.',
+        'La deconvoluzione con filtro inverso separa le distorsioni armoniche e restituisce risposte all\'impulso 3D ad alto rapporto segnale/rumore. Le misure sono state effettuate a Parma (Piazzale San Francesco), Rimini (Piazze Cavour e Tre Martiri) e Comacchio (Trepponti, Marinati).',
+        'Con queste misure otteniamo un modello che ci permette sia di quantificare le caratteristiche della propagazione del suono nello spazio, che di ascoltare un suono anecoico come se fosse stato prodotto proprio in quel luogo.'
       ],
       image: 'assets/gallery/image12.webp',
       imageCaption: 'Misura acustica in Piazza Cavour a Rimini: sorgente omnidirezionale a dodecaedro per il calcolo della risposta all\'impulso (ESS) e del tempo di riverberazione.',
@@ -3023,12 +3024,12 @@
 
   // Inviluppo RMS normalizzato (48 bande) estratto dal rilievo stereo in Piazza Cavour a Rimini
   const SOUNDSCAPE_WAVEFORM_PEAKS = Object.freeze([
-    0.26, 0.44, 0.53, 0.58, 0.5, 0.54, 0.55, 0.59,
-    0.54, 0.61, 0.57, 0.57, 0.66, 0.84, 0.68, 0.74,
-    0.64, 0.55, 0.62, 0.69, 0.67, 0.54, 0.58, 0.56,
-    0.52, 0.63, 0.64, 0.66, 0.72, 0.89, 0.79, 0.85,
-    0.99, 0.93, 0.95, 0.79, 0.77, 1.0, 1.0, 0.9,
-    0.59, 0.64, 0.56, 0.71, 0.6, 0.47, 0.32, 0.23
+    0.28, 0.55, 0.79, 0.86, 0.86, 0.84, 0.93, 0.96,
+    0.84, 0.83, 0.89, 0.83, 0.88, 0.91, 0.9, 0.85,
+    0.79, 0.84, 0.87, 0.93, 0.87, 1.0, 0.95, 0.88,
+    0.92, 0.87, 0.82, 0.83, 0.9, 0.84, 0.95, 0.93,
+    0.9, 0.86, 0.99, 0.91, 0.82, 0.89, 0.85, 0.82,
+    0.82, 0.88, 0.89, 0.9, 0.92, 0.72, 0.53, 0.29
   ]);
 
   const soundscapePlayerState = {
@@ -3190,7 +3191,7 @@
       }
 
       stopEssDemoPlayback();
-      audioElem.play().catch(function () {});
+      audioElem.play().catch(function () { });
     });
 
     if (seekInput) {
