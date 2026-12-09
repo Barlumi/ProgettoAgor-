@@ -131,7 +131,7 @@
         Nella Fase 1 (Acquisizione 3D e Soundscape), il gruppo di ricerca ha eseguito campagne sperimentali in cinque città dell'Emilia-Romagna — Parma, Rimini, Faenza, Comacchio e Tresigallo — documentando undici scene tridimensionali in piazze storiche tramite microfono sferico Eigenmike em64 su rete Dante a 48 kHz, videocamera panoramica 360° 8K, testa binaurale Neumann KU 100 e microfoni di riferimento.
       </p>
       <p>
-        Nella Fase 2 (Risposta all'Impulso e Metodo ESS) e nella Fase 3 (Armoniche Sferiche e Mappe 3D), le misure con sweep esponenziali da 15 secondi e sorgenti omnidirezionali MIMO seguono lo standard ISO 3382 e vengono codificate in master AmbiX di terzo ordine (16 canali ACN/SN3D) per calcolare parametri acustici, indici psicoacustici di loudness e mappe di intensità sonora sovrapposte a viste equirettangolari.
+        Nella Fase 2 (Risposta all'Impulso e Metodo ESS) e nella Fase 3 (Armoniche Sferiche e Mappe 3D), i segnali misurati con sweep sonori in piazza vengono trasformati in un campo audio tridimensionale a 16 canali direzionali indipendente dai diffusori, per generare mappe a colori dell'intensità sonora sovrapposte a immagini a 360° e confrontare la quiete o la vivacità delle diverse piazze.
       </p>
       <p>
         Nella Fase 4 (Realtà Virtuale 6DoF) e nella Fase 5 (Restituzione Immersiva a Tresigallo), le risposte all'impulso spaziali alimentano ambienti navigabili in tempo reale a sei gradi di libertà in Unreal Engine su Piazzale San Francesco a Parma e convergono nella sala immersiva ottagonale permanente presso l'edificio razionalista "Sogni" di Tresigallo, equipaggiata con 24 diffusori Ambisonics, 20 soundbar Wave Field Synthesis a 128 canali su amplificatori Zotech e 8 schermi panoramici a 360°.
@@ -214,7 +214,7 @@
             <!-- Esploratore Interattivo Armoniche Sferiche 3D (visibile nella Fase 3) -->
             <section class="sh-explorer-widget" id="shExplorerWidget" aria-label="Esploratore interattivo delle armoniche sferiche" style="display: none;">
               <div class="sh-explorer-header">
-                <span class="sh-explorer-tag">Esploratore HOA · AmbiX</span>
+                <span class="sh-explorer-tag">Esploratore 3D · Armoniche Sferiche</span>
                 <div class="sh-mode-tabs" role="tablist" aria-label="Modalità esplorazione armoniche sferiche">
                   <button type="button" class="sh-mode-btn active" id="btnShModeBasis" role="tab" aria-selected="true">Singola Armonica</button>
                   <button type="button" class="sh-mode-btn" id="btnShModeSynth" role="tab" aria-selected="false">Sintesi 3D</button>
@@ -257,7 +257,7 @@
                 </div>
 
                 <div class="sh-weights-wrap">
-                  <div class="sh-weights-title">Pesi AmbiX (ACN 0–15 · SN3D)</div>
+                  <div class="sh-weights-title">Contributo dei 16 canali direzionali</div>
                   <div class="sh-weights-bars" id="shWeightsBars" aria-label="Coefficienti dei 16 canali AmbiX"></div>
                 </div>
               </div>
@@ -584,6 +584,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=29"></script>
+  <script src="app.js?v=30"></script>
 </body>
 </html>

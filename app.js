@@ -213,7 +213,7 @@
       tag: 'Fase 1',
       title: 'Fase 1: Acquisizione 3D e Soundscape',
       body: [
-        'La prima fase è la digitalizzazione delle piazze, registrandone sia la geometria che le caratteristiche sonore. In questa prima fase, sono stati registrati i suoni effettivamente presenti nelle piazze',
+        'La prima fase è la digitalizzazione delle piazze, registrandone sia la geometria che le caratteristiche sonore. In questa prima fase, sono stati registrati i suoni effettivamente presenti nelle piazze.',
         'I ricercatori hanno condotto una campagna sperimentale in 5 città dell\'Emilia-Romagna (Parma, Rimini, Faenza, Comacchio e Tresigallo), registrando il soundscape di 11 piazze storiche insieme a rilievi comparativi in teatri storici e in camera anecoica.',
         'Al centro di ogni piazza il kit di acquisizione integra microfono sferico Eigenmike em64 (64 capsule), camera 360° in 8K, testa binaurale Neumann KU 100, microfono Sennheiser Ambeo e microfono omnidirezionale Behringer ECM-8000.'
       ],
@@ -482,77 +482,78 @@
       tag: 'Fase 3',
       title: 'Fase 3: Armoniche Sferiche e Mappe 3D',
       body: [
-        'I 64 segnali dell\'Eigenmike em64 consentono una codifica fino al 6° ordine HOA e vengono standardizzati in tracce master AmbiX di 3° ordine (16 canali, convenzione ACN/SN3D), formando un campo sonoro 3D indipendente dal sistema di riproduzione.',
-        'Tramite Plogue Bidule, O3A Flare e il convolutore a matrice X-MCFX (N × 16 canali), l\'energia spaziale viene proiettata come mappa di intensità a colori su immagini equirettangolari 360° e analizzata con profili di Loudness psicoacustico (confronto tra Piazza Garibaldi, Duomo e Pilotta) e mappe di prime riflessioni 0–80 ms.'
+        'Come si fa a descrivere un paesaggio sonoro che arriva da ogni direzione — davanti, dietro, dai lati e dall\'alto — senza legarlo a un unico impianto di casse? Il progetto utilizza le armoniche sferiche: figure matematiche tridimensionali che combinano i segnali delle 64 capsule dell\'Eigenmike per rappresentare con precisione la provenienza e l\'intensità dei suoni tutto intorno all\'ascoltatore.',
+        'Combinando queste forme elementari in 16 canali direzionali secondo lo standard Ambisonics di terzo ordine, la registrazione diventa un formato universale indipendente dai diffusori: la stessa scena può essere riascoltata in cuffia, su impianti audio domestici o in una sala immersiva con decine di altoparlanti.',
+        'La stessa rappresentazione spaziale permette inoltre di rendere visibile il suono. Sovrapponendo l\'energia acustica alle fotografie panoramiche a 360° si ottengono mappe a colori che mostrano dove nascono voci, passi e riflessioni sulle facciate storiche, oltre a profili dell\'intensità percepita nel tempo che confrontano luoghi vivaci come Piazza Garibaldi con spazi quieti come Piazza Duomo o Piazzale della Pilotta.'
       ],
       image: 'assets/gallery/image28.webp',
-      imageCaption: 'Mappa acustica in formato AmbiX: scomposizione in armoniche sferiche e intensità del suono nello spazio 3D.',
+      imageCaption: 'Le 16 armoniche sferiche: forme 3D elementari usate per catturare e ricostruire la direzione di ogni suono nello spazio.',
       imagePosition: IMAGE_POSITION.SPHERICAL_HARMONICS,
       hasShExplorer: true,
       specs: [
-        { label: 'Formato Master', value: 'AmbiX 3° ordine · 16 canali ACN/SN3D' },
-        { label: 'Risoluzione Array', value: '64 capsule em64 · fino al 6° ordine HOA' },
-        { label: 'Catena DSP', value: 'Plogue Bidule · O3A Flare · X-MCFX (N×16)' },
-        { label: 'Mappe & Metriche', value: 'Loudness (sone) · Riflessioni 0–80 ms' }
+        { label: 'Formato Audio 3D', value: 'Ambisonics 3° ordine · 16 canali universali' },
+        { label: 'Microfono Sferico', value: '64 capsule per catturare ogni direzione' },
+        { label: 'Visualizzazione', value: 'Mappe a colori sovrapposte a foto 360°' },
+        { label: 'Analisi Percettiva', value: 'Profili di volume percepito e prime riflessioni' }
       ],
-      mediaStripTag: 'Mappe 3D, Loudness & Beamforming',
+      mediaStripTag: 'Mappe 3D, Volume & Direzione del Suono',
       mediaActionLabel: 'Mappe & Video',
       mediaLightboxTag: 'Armoniche Sferiche & Mappe 3D · Fase 3',
       mediaGallery: [
         {
-          title: 'Mappa Acustica 3D a Colori su Immagine 360° (Parma)',
+          title: 'Mappa Acustica 3D a Colori su Foto 360° (Parma)',
           shortLabel: 'Mappa 3D Parma',
           badge: MEDIA_BADGE.MAP,
           mediaType: MEDIA_TYPE.IMAGE,
           image: 'assets/gallery/image29.webp',
-          caption: 'Provenienza direzionale e intensità del soundscape sovrapposte all\'immagine equirettangolare 360° (Farina et al., Urban Science 2025).',
+          caption: 'Le aree colorate mostrano da dove arriva il suono e con quanta intensità, direttamente sopra la vista panoramica della piazza.',
           featured: true
         },
         {
-          title: 'Mappa delle Prime Riflessioni (0–80 ms · Trepponti)',
+          title: 'Mappa delle Prime Riflessioni (Trepponti, Comacchio)',
           shortLabel: 'Riflessioni 80ms',
           badge: MEDIA_BADGE.MAP,
           mediaType: MEDIA_TYPE.IMAGE,
           image: 'assets/gallery/image33.webp',
-          caption: 'Individuazione delle riflessioni precoci dalle murature storiche di Piazza Trepponti a Comacchio tramite beamforming HOA.',
+          caption: 'Individuazione dei primi echi che rimbalzano sulle pareti e sui ponti storici di Piazza Trepponti nei primissimi millisecondi.',
           featured: true
         },
         {
-          title: 'Profili di Loudness Psicoacustico nel Tempo (sone)',
-          shortLabel: 'Loudness (sone)',
+          title: 'Confronto del Volume Percepito nel Tempo',
+          shortLabel: 'Volume Percepito',
           badge: MEDIA_BADGE.NONE,
           mediaType: MEDIA_TYPE.IMAGE,
           image: 'assets/gallery/image30.webp',
-          caption: 'Confronto dinamico su 300 s tra Piazza Garibaldi (traffico e voci), Piazzale della Pilotta e Piazza Duomo (oasi quieta).',
+          caption: 'Andamento del volume sonoro percepito su cinque minuti di ascolto: dalla vivace Piazza Garibaldi alla quieta Piazza Duomo.',
           featured: true
         },
         {
-          title: 'Beamforming Spaziale su Mappa Sonoro-Visiva (Video)',
-          shortLabel: 'Beamforming 3D',
+          title: 'Localizzazione Direzionale del Suono (Video)',
+          shortLabel: 'Mappa Animata',
           badge: MEDIA_BADGE.VIDEO,
           mediaType: MEDIA_TYPE.VIDEO,
           image: 'assets/videos/beamforming_pompei_poster.webp',
           videoSrc: 'assets/videos/beamforming_pompei.mp4',
           videoWebmSrc: 'assets/videos/beamforming_pompei.webm',
-          caption: 'Visualizzazione animata della localizzazione direzionale tramite array sferico e filtri a fascio in ambiente aperto storico.',
+          caption: 'Animazione che evidenzia in tempo reale la direzione di provenienza dei suoni all\'interno di uno spazio storico all\'aperto.',
           featured: true
         },
         {
-          title: 'Schema delle 16 Armoniche Sferiche AmbiX (ACN 0–15)',
-          shortLabel: 'Piramide AmbiX',
+          title: 'Le 16 Armoniche Sferiche fino al 3° Ordine',
+          shortLabel: 'Forme 3D',
           badge: MEDIA_BADGE.NONE,
           mediaType: MEDIA_TYPE.IMAGE,
           image: 'assets/gallery/image28.webp',
-          caption: 'Lobi di direttività positivi/negativi dall\'ordine 0 (W) all\'ordine 3 (Q, O, M, K, L, N, P) nello standard AmbiX SN3D.',
+          caption: 'Modello visivo delle 16 direzioni fondamentali (dalla sfera centrale ai lobi più dettagliati) con cui si codifica il campo sonoro 3D.',
           featured: true
         },
         {
-          title: 'Picco Principale della Risposta all\'Impulso Elaborata',
-          shortLabel: 'Dettaglio IR',
+          title: 'Dettaglio dell\'Impulso Sonoro Misurato',
+          shortLabel: 'Dettaglio Impulso',
           badge: MEDIA_BADGE.NONE,
           mediaType: MEDIA_TYPE.IMAGE,
           image: 'assets/fase2/ir_processed_zoom.webp',
-          caption: 'Ingrandimento temporale della risposta all\'impulso allineata pronta per la codifica in armoniche sferiche e convoluzione a matrice.',
+          caption: 'Ingrandimento del picco acustico iniziale estratto dalle misure in piazza, pronto per essere trasformato in audio tridimensionale.',
           featured: true
         }
       ]
