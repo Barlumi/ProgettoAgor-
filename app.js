@@ -562,8 +562,8 @@
       tag: 'Fase 4',
       title: 'Fase 4: Realtà Virtuale 6DOF e Auralizzazione',
       body: [
-        'Il modello digitale fotorealista di Piazzale San Francesco a Parma (28 × 50 m) è stato generato integrando un drone DJI Mini 4 Pro (250 g) e una fotocamera Sony Alpha 7 IV: 2.910 fotografie ad alta sovrapposizione (80%) ricomposte in RealityCapture con mesh e texture ad alta fedeltà.',
-        'All\'interno di Unreal Engine la geometria si fonde con le risposte all\'impulso HOA di 6 zone acustiche interpolate in tempo reale con 6 gradi di libertà (6DOF), auralizzando l\'aria "Ti tradì quell\'alma ingrata" da Il Trovatore di Verdi tra spazio aperto e facciate storiche (Bevilacqua, Farina, Tronchin · ASME J. Vib. Acoust., 2026).'
+        'Il modello digitale  di Piazzale San Francesco a Parma (28 × 50 m) è stato generato integrando un drone DJI Mini 4 Pro e una fotocamera Sony Alpha 7 IV: 2.910 fotografie ad alta sovrapposizione (80%) ricomposte in RealityCapture con mesh e texture ad alta fedeltà.',
+        'All\'interno di Unreal Engine la geometria si fonde con le risposte all\'impulso HOA di 6 zone acustiche interpolate in tempo reale a 6 gradi di libertà (6DOF), auralizzando l\'aria "Ti tradì quell\'alma ingrata".'
       ],
       image: 'assets/gallery/image35.webp',
       imageCaption: 'Ricostruzione in Realtà Virtuale 6DOF di Piazzale San Francesco a Parma: navigazione libera con audio interattivo.',
