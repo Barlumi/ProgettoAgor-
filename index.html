@@ -13,12 +13,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="styles.css?v=21">
+  <link rel="stylesheet" href="styles.css?v=22">
 </head>
 <body class="site-body" data-theme="easy">
-
-  <!-- Velo atmosferico di sfondo (sfumatura notturna e particelle sottili) -->
-  <div class="ambient-glow-bg"></div>
 
   <!-- ================================================================= -->
   <!-- HEADER CENTRALE STATICO (Navigazione minimale coordinata)         -->
@@ -201,13 +198,13 @@
               </div>
 
               <div class="ess-demo-controls">
-                <button type="button" class="ess-control-btn" id="btnEssPlaySweep">▶ Riproduci ESS</button>
-                <button type="button" class="ess-control-btn" id="btnEssPlayInverse">↺ Filtro Inverso</button>
-                <button type="button" class="ess-control-btn ess-control-btn--accent" id="btnEssConvolve">✦ Convolvi → δ(t)</button>
+                <button type="button" class="ess-control-btn" id="btnEssPlaySweep">Riproduci ESS</button>
+                <button type="button" class="ess-control-btn" id="btnEssPlayInverse">Filtro inverso</button>
+                <button type="button" class="ess-control-btn ess-control-btn--accent" id="btnEssConvolve">Convolvi → δ(t)</button>
               </div>
 
               <div class="ess-demo-status" id="essDemoStatus" aria-live="polite">
-                Premi un controllo per ascoltare lo sweep o calcolare la convoluzione reale.
+                Sweep esponenziale (80 Hz – 8 kHz): segnale a frequenza crescente.
               </div>
             </section>
 
@@ -358,14 +355,6 @@
               <svg class="portal-circle-wave-overlay" id="portalCircleWaveSvg" viewBox="0 0 440 440">
                 <g id="portalMediaWaveGroup"></g>
               </svg>
-              <span class="portal-media-expand-badge" aria-hidden="true">
-                <svg class="portal-action-icon" viewBox="0 0 24 24">
-                  <polyline points="15 3 21 3 21 9"></polyline>
-                  <polyline points="9 21 3 21 3 15"></polyline>
-                  <line x1="21" y1="3" x2="14" y2="10"></line>
-                  <line x1="3" y1="21" x2="10" y2="14"></line>
-                </svg>
-              </span>
             </div>
 
             <div class="portal-media-actions">
@@ -404,7 +393,6 @@
 
         <!-- Vista a Piena Pagina (Gallery Generale, Partner, Crediti, Pubblicazioni, Timeline) -->
         <div class="portal-full-view" id="portalFullView" style="display: none;">
-          <div class="portal-meta-category" id="portalFullCategory">Gallery</div>
           <h1 class="portal-heading" id="portalFullTitle">Gallery del Progetto</h1>
           <div class="portal-full-body" id="portalFullBody">
             <!-- Contenuti iniettati dinamicamente -->
@@ -476,7 +464,6 @@
     <div class="room3d-container" id="room3dContainer">
       <div class="room3d-header">
         <div class="room3d-title-group">
-          <span class="room3d-tag">Modello 3D Interattivo</span>
           <h2 class="room3d-title" id="room3dTitle">Sala Immersiva WFS — Tresigallo</h2>
         </div>
 
@@ -495,13 +482,13 @@
         <div class="room3d-loading" id="room3dLoading" aria-live="polite">
           <div class="room3d-loading-card">
             <div class="room3d-loading-header">
-              <span class="room3d-loading-label" id="room3dProgressLabel">Connessione al server 3D…</span>
+              <span class="room3d-loading-label" id="room3dProgressLabel">Caricamento modello 3D…</span>
               <span class="room3d-loading-percent" id="room3dProgressPercent">0%</span>
             </div>
             <div class="room3d-progress-track" id="room3dProgressBar" role="progressbar" aria-label="Avanzamento caricamento modello 3D" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
               <div class="room3d-progress-fill" id="room3dProgressFill"></div>
             </div>
-            <p class="room3d-loading-hint" id="room3dProgressHint">Sala immersiva interattiva · e-muse.it</p>
+            <p class="room3d-loading-hint" id="room3dProgressHint">Sala di Tresigallo (e-muse.it)</p>
           </div>
         </div>
         <iframe id="room3dIframe" class="room3d-iframe" src="about:blank" title="Modello 3D della Sala Immersiva di Tresigallo" allow="fullscreen; xr-spatial-tracking; accelerometer; gyroscope" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
@@ -567,10 +554,9 @@
           <path d="M 2 14 C 11 14, 15 6, 22 6 C 29 6, 32 22, 41 22 C 49 22, 53 10, 62 14" stroke="url(#promptWaveGrad)" stroke-width="1.2" stroke-opacity="0.55" stroke-linecap="round" />
         </svg>
       </div>
-      <p class="audio-prompt-kicker">Esperienza Sonora Interattiva</p>
       <h2 class="audio-prompt-title" id="audioPromptTitle">Attiva l'audio di AGORÀ</h2>
       <p class="audio-prompt-desc" id="audioPromptDesc">
-        Il laboratorio integra sintesi acustica, segnali ESS e sonorità interattive. I browser richiedono un clic per abilitare l'audio.
+        Il sito include registrazioni delle piazze, segnali di misura ESS e riscontri sonori. Scegli se navigare con l'audio attivo.
       </p>
       <div class="audio-prompt-actions">
         <button type="button" class="audio-prompt-btn-primary" id="btnAudioPromptEnable">
@@ -583,6 +569,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=37"></script>
+  <script src="app.js?v=38"></script>
 </body>
 </html>

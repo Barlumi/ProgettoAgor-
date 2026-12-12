@@ -1698,12 +1698,12 @@
   });
 
   const ROOM_3D_LOAD_STAGE = Object.freeze({
-    CONNECTING: 'Connessione al server 3D…',
+    CONNECTING: 'Caricamento modello 3D…',
     LOADING_SCENE: 'Caricamento modello 3D…',
-    INITIALIZING: 'Inizializzazione scena WebGL…',
+    INITIALIZING: 'Preparazione vista 3D…',
     READY: 'Modello 3D pronto',
-    DEFAULT_HINT: 'Sala immersiva interattiva · e-muse.it',
-    SLOW_HINT: 'Caricamento esteso — puoi anche aprire su e-muse.it ↗',
+    DEFAULT_HINT: 'Sala di Tresigallo (e-muse.it)',
+    SLOW_HINT: 'Caricamento lento — puoi aprire su e-muse.it ↗',
     ERROR: 'Impossibile caricare l\'anteprima integrata.'
   });
 
@@ -5708,7 +5708,7 @@
     const capElem = document.getElementById('portalMediaCaption');
 
     function applyPhaseContent() {
-      if (catElem) catElem.textContent = 'Laboratorio Virtuale — ' + phaseData.tag;
+      if (catElem) catElem.textContent = `Fase ${phaseData.num} di ${LAB_PHASES.length}`;
       if (titleElem) {
         titleElem.textContent = phaseData.title;
         titleElem.style.opacity = '1';
@@ -6164,11 +6164,9 @@
     if (splitView) splitView.style.display = 'none';
     if (fullView) fullView.style.display = 'block';
 
-    const catElem = document.getElementById('portalFullCategory');
     const titleElem = document.getElementById('portalFullTitle');
     const bodyElem = document.getElementById('portalFullBody');
 
-    if (catElem) catElem.textContent = data.category;
     if (titleElem) titleElem.textContent = data.title;
 
     if (!bodyElem) return;
