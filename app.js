@@ -1170,31 +1170,18 @@
           ]
         },
         {
-          heading: 'Partner Industriali & Polo di Tresigallo',
-          text: [
-            {
-              parts: [
-                'Imprese partner: ',
-                { label: 'PGM Acustica', url: 'https://www.pgmacustica.it/' },
-                ', ',
-                { label: 'Mango Mobile Agency', url: 'https://mangomobi.com/' },
-                ', ',
-                { label: 'CreatiBo – Bologna Creative Hub', url: 'https://bologna-creativehub.it/' },
-                '.'
-              ]
-            },
-            {
-              parts: [
-                'Polo di Tresigallo: ',
-                { label: 'Comune di Tresignana (Tresigallo)', url: 'https://www.comune.tresignana.fe.it/' },
-                ', ',
-                { label: 'Associazione Torri di Marmo', url: 'https://www.tresigallolacittametafisica.it/' },
-                ' (messa a disposizione dell\'edificio "Sogni"), ',
-                { label: 'Zotech', url: 'https://www.zotech.it/' },
-                ' (amplificatori multicanale a 32 stadi dedicati), Ing. S. Campanini (sviluppo del plugin VST WFSMixer).'
-              ]
-            }
-          ]
+          heading: 'Partner Industriali',
+          text: {
+            parts: [
+              'Imprese partner: ',
+              { label: 'PGM Acustica', url: 'https://www.pgmacustica.it/' },
+              ', ',
+              { label: 'Mango Mobile Agency', url: 'https://mangomobi.com/' },
+              ', ',
+              { label: 'CreatiBo – Bologna Creative Hub', url: 'https://bologna-creativehub.it/' },
+              '.'
+            ]
+          }
         }
       ]
     },
