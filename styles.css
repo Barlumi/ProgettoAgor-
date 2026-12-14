@@ -231,6 +231,41 @@ html, body {
   flex-shrink: 0;
 }
 
+/* Icona Info discreta per riaprire introduzione e guida (senza bordi né ombre) */
+.nav-info-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: none;
+  border: none;
+  box-shadow: none;
+  color: var(--text-nav-inactive);
+  cursor: pointer;
+  transition: color 0.25s ease, transform 0.2s ease;
+  flex-shrink: 0;
+}
+
+.nav-info-btn:hover {
+  color: var(--color-cyan);
+  transform: scale(1.06);
+}
+
+.nav-info-btn:focus-visible {
+  color: var(--text-bright);
+  outline: 2px solid var(--color-cyan);
+  outline-offset: 4px;
+  border-radius: 50%;
+}
+
+.info-icon-svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
 /* Stato Attivo: 3 gobbe colorate con ondulazione e bagliore spettrale */
 .wave-active-group {
   opacity: 1;
@@ -2989,7 +3024,41 @@ a.partner-circular-card:focus-visible .partner-circular-name {
 .mobile-header-actions {
   display: none;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.45rem;
+}
+
+.mobile-info-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  background: none;
+  border: none;
+  box-shadow: none;
+  color: #e2e8f0;
+  cursor: pointer;
+  transition: color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
+  padding: 0;
+}
+
+.mobile-info-btn:hover,
+.mobile-info-btn:active {
+  color: var(--color-cyan);
+  transform: scale(1.06);
+}
+
+.mobile-info-btn:focus-visible {
+  outline: 2px solid var(--color-cyan);
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+
+.mobile-info-btn .info-icon-svg {
+  width: 21px;
+  height: 21px;
 }
 
 .mobile-menu-toggle-btn {
@@ -3256,7 +3325,7 @@ a.partner-circular-card:focus-visible .partner-circular-name {
 }
 
 /* --------------------------------------------------------------------------
-   Prompt Modale di Attivazione Audio al Caricamento
+   Schermata Introduttiva a Schermo Intero & Scelta Audio (Primo Accesso)
    -------------------------------------------------------------------------- */
 .audio-prompt-overlay {
   position: fixed;
@@ -3265,44 +3334,121 @@ a.partner-circular-card:focus-visible .partner-circular-name {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1.25rem;
-  background: rgba(3, 7, 18, 0.72);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  padding: 2.5rem 2rem;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background: radial-gradient(circle at 50% 24%, rgba(9, 25, 49, 0.96) 0%, rgba(3, 7, 18, 0.985) 68%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.28s ease;
+  outline: none;
+  transition: opacity 0.32s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.32s;
+}
+
+.audio-prompt-overlay.is-hidden {
+  display: none;
 }
 
 .audio-prompt-overlay.visible {
+  display: flex;
   opacity: 1;
+  visibility: visible;
   pointer-events: auto;
+}
+
+.intro-close-btn {
+  position: fixed;
+  top: 1.4rem;
+  right: 1.65rem;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: none;
+  border: none;
+  box-shadow: none;
+  color: var(--text-nav-inactive);
+  cursor: pointer;
+  transition: color 0.2s ease, transform 0.2s ease;
+  z-index: 10;
+}
+
+.audio-prompt-overlay.is-reopened .intro-close-btn {
+  display: inline-flex;
+}
+
+.intro-close-btn svg {
+  width: 22px;
+  height: 22px;
+}
+
+.intro-close-btn:hover {
+  color: #ffffff;
+  transform: scale(1.08);
+}
+
+.intro-close-btn:focus-visible {
+  color: #ffffff;
+  outline: 2px solid var(--color-cyan);
+  outline-offset: 4px;
+  border-radius: 50%;
 }
 
 .audio-prompt-card {
   width: 100%;
-  max-width: 430px;
-  padding: 2rem 1.85rem 1.75rem;
-  border-radius: 12px;
-  background: #0b1120;
-  border: 1px solid rgba(148, 163, 184, 0.22);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+  max-width: 780px;
+  margin: auto;
+  padding: 1rem 0.5rem;
+  background: transparent;
+  border: none;
+  box-shadow: none;
   text-align: center;
-  transform: translateY(10px) scale(0.98);
-  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translateY(14px);
+  transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .audio-prompt-overlay.visible .audio-prompt-card {
-  transform: translateY(0) scale(1);
+  transform: translateY(0);
+}
+
+.intro-header-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 1.35rem;
+}
+
+.intro-logo-img {
+  height: 60px;
+  width: auto;
+  max-width: 240px;
+  object-fit: contain;
+  display: block;
+  margin-bottom: 0.65rem;
+  filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.38));
+}
+
+.intro-acronym {
+  font-family: var(--font-title);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(148, 163, 184, 0.92);
+  margin-bottom: 0.95rem;
 }
 
 .audio-prompt-icon {
-  margin: 0 auto 0.85rem;
+  margin: 0 auto;
 }
 
 .audio-prompt-wave-svg {
-  width: 64px;
-  height: 28px;
+  width: 112px;
+  height: 24px;
   display: block;
   margin: 0 auto;
   filter: none;
@@ -3310,30 +3456,97 @@ a.partner-circular-card:focus-visible .partner-circular-name {
 
 .audio-prompt-title {
   font-family: var(--font-title);
-  font-size: 1.45rem;
+  font-size: clamp(1.38rem, 2.5vw, 1.85rem);
   font-weight: 600;
   color: var(--text-bright);
   line-height: 1.25;
-  margin-bottom: 0.75rem;
+  letter-spacing: -0.015em;
+  margin-bottom: 1rem;
 }
 
 .audio-prompt-desc {
-  font-size: 0.94rem;
-  line-height: 1.6;
+  max-width: 650px;
+  margin: 0 auto 1.9rem;
+  font-size: 0.98rem;
+  line-height: 1.68;
   color: var(--text-main);
-  margin-bottom: 1.5rem;
+}
+
+.audio-prompt-desc p + p {
+  margin-top: 0.7rem;
+}
+
+.audio-prompt-desc strong {
+  color: var(--text-bright);
+  font-weight: 600;
+}
+
+.intro-guide-section {
+  border-top: 1px solid rgba(56, 189, 248, 0.16);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.16);
+  padding: 1.35rem 0 1.45rem;
+  margin-bottom: 2rem;
+  text-align: left;
+}
+
+.intro-guide-kicker {
+  display: block;
+  text-align: center;
+  font-family: var(--font-title);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-cyan);
+  margin-bottom: 1.15rem;
+}
+
+.intro-guide-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.intro-guide-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.intro-guide-step {
+  font-family: var(--font-title);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--color-amber);
+}
+
+.intro-guide-heading {
+  font-family: var(--font-title);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-bright);
+  line-height: 1.3;
+}
+
+.intro-guide-text {
+  font-size: 0.85rem;
+  line-height: 1.58;
+  color: rgba(203, 213, 225, 0.88);
 }
 
 .audio-prompt-actions {
   display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
 }
 
 .audio-prompt-btn-primary {
-  width: 100%;
+  min-width: 210px;
   min-height: 46px;
-  padding: 0.75rem 1.25rem;
+  padding: 0.75rem 1.75rem;
   border-radius: 8px;
   border: 1px solid #38bdf8;
   background: #0ea5e9;
@@ -3344,13 +3557,14 @@ a.partner-circular-card:focus-visible .partner-circular-name {
   letter-spacing: 0.01em;
   text-transform: none;
   cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
 .audio-prompt-btn-primary:hover {
   background: #38bdf8;
   border-color: #7dd3fc;
   box-shadow: none;
+  transform: translateY(-1px);
 }
 
 .audio-prompt-btn-primary:focus-visible {
@@ -3359,15 +3573,15 @@ a.partner-circular-card:focus-visible .partner-circular-name {
 }
 
 .audio-prompt-btn-secondary {
-  width: 100%;
-  min-height: 44px;
-  padding: 0.65rem 1.1rem;
+  min-width: 210px;
+  min-height: 46px;
+  padding: 0.72rem 1.5rem;
   border-radius: 8px;
-  border: 1px solid rgba(148, 163, 184, 0.28);
+  border: 1px solid rgba(148, 163, 184, 0.3);
   background: transparent;
   color: var(--text-nav-inactive);
   font-family: var(--font-body);
-  font-size: 0.85rem;
+  font-size: 0.88rem;
   font-weight: 500;
   cursor: pointer;
   transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
@@ -3375,7 +3589,7 @@ a.partner-circular-card:focus-visible .partner-circular-name {
 
 .audio-prompt-btn-secondary:hover {
   color: #ffffff;
-  border-color: rgba(148, 163, 184, 0.6);
+  border-color: rgba(148, 163, 184, 0.65);
   background: rgba(148, 163, 184, 0.08);
 }
 
@@ -4074,8 +4288,100 @@ a.partner-circular-card:focus-visible .partner-circular-name {
     margin-left: 0.6rem;
   }
 
+  .audio-prompt-overlay {
+    align-items: flex-start;
+    padding: 1.1rem 1.2rem 1.5rem;
+  }
+
+  .intro-close-btn {
+    top: 0.65rem;
+    right: 0.75rem;
+  }
+
   .audio-prompt-card {
-    padding: 1.5rem 1.25rem 1.35rem;
+    padding: 0;
+  }
+
+  .intro-header-block {
+    margin-bottom: 0.65rem;
+  }
+
+  .intro-logo-img {
+    height: 38px;
+    margin-bottom: 0.3rem;
+  }
+
+  .intro-acronym {
+    font-size: 0.63rem;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.45rem;
+  }
+
+  .audio-prompt-wave-svg {
+    width: 86px;
+    height: 18px;
+  }
+
+  .audio-prompt-title {
+    font-size: 1.15rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .audio-prompt-desc {
+    font-size: 0.84rem;
+    line-height: 1.5;
+    margin-bottom: 0.85rem;
+    text-align: left;
+  }
+
+  .audio-prompt-desc p + p {
+    margin-top: 0.4rem;
+  }
+
+  .intro-guide-section {
+    padding: 0.75rem 0 0.85rem;
+    margin-bottom: 1rem;
+  }
+
+  .intro-guide-kicker {
+    text-align: left;
+    font-size: 0.7rem;
+    margin-bottom: 0.55rem;
+  }
+
+  .intro-guide-grid {
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+  }
+
+  .intro-guide-item {
+    gap: 0.15rem;
+  }
+
+  .intro-guide-step {
+    font-size: 0.68rem;
+  }
+
+  .intro-guide-heading {
+    font-size: 0.86rem;
+  }
+
+  .intro-guide-text {
+    font-size: 0.79rem;
+    line-height: 1.44;
+  }
+
+  .audio-prompt-actions {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .audio-prompt-btn-primary,
+  .audio-prompt-btn-secondary {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0.62rem 1.1rem;
   }
 
   /* Galleria Mobile: 1 singola immagine alla volta, centrata e chiara */

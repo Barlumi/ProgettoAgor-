@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="styles.css?v=22">
+  <link rel="stylesheet" href="styles.css?v=23">
 </head>
 <body class="site-body" data-theme="easy">
 
@@ -60,10 +60,27 @@
             </g>
           </svg>
         </button>
+
+        <!-- Icona discreta Info per riaprire introduzione e guida alla navigazione -->
+        <button type="button" class="nav-info-btn" id="btnIntroInfo" title="Introduzione e guida alla navigazione" aria-label="Introduzione e guida alla navigazione">
+          <svg class="info-icon-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.25" stroke="currentColor" stroke-width="1.6" />
+            <line x1="12" y1="10.75" x2="12" y2="16.25" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+            <circle cx="12" cy="7.5" r="1.05" fill="currentColor" />
+          </svg>
+        </button>
       </nav>
 
-      <!-- Gruppo Controlli Mobile (Hamburger Menu) -->
+      <!-- Gruppo Controlli Mobile (Info + Hamburger Menu) -->
       <div class="mobile-header-actions" id="mobileHeaderActions">
+        <button type="button" class="mobile-info-btn" id="btnIntroInfoMobile" title="Introduzione e guida alla navigazione" aria-label="Introduzione e guida alla navigazione">
+          <svg class="info-icon-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.25" stroke="currentColor" stroke-width="1.6" />
+            <line x1="12" y1="10.75" x2="12" y2="16.25" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+            <circle cx="12" cy="7.5" r="1.05" fill="currentColor" />
+          </svg>
+        </button>
+
         <button type="button" class="mobile-menu-toggle-btn" id="btnMobileMenuToggle" aria-label="Apri menu di navigazione" aria-expanded="false">
           <span class="hamburger-box">
             <span class="hamburger-line line-top"></span>
@@ -536,31 +553,70 @@
   </div>
 
   <!-- ================================================================= -->
-  <!-- PROMPT ATTIVAZIONE AUDIO INTERATTIVO (AUTOPLAY BROWSER)           -->
+  <!-- SCHERMATA INTRODUTTIVA & SCELTA AUDIO (PRIMO ACCESSO / GUIDA)     -->
   <!-- ================================================================= -->
-  <div class="audio-prompt-overlay" id="audioPromptOverlay" role="dialog" aria-modal="true" aria-labelledby="audioPromptTitle" aria-describedby="audioPromptDesc" aria-hidden="true">
-    <div class="audio-prompt-card">
-      <div class="audio-prompt-icon" aria-hidden="true">
-        <svg class="audio-prompt-wave-svg" viewBox="0 0 64 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="promptWaveGrad" x1="0" y1="0" x2="64" y2="0" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#38bdf8" />
-              <stop offset="45%" stop-color="#22d3ee" />
-              <stop offset="100%" stop-color="#fbbf24" />
-            </linearGradient>
-          </defs>
-          <line x1="2" y1="14" x2="62" y2="14" stroke="rgba(255,255,255,0.18)" stroke-width="1" />
-          <path d="M 2 14 C 10 14, 13 3, 21 3 C 28 3, 31 25, 40 25 C 48 25, 52 8, 62 14" stroke="url(#promptWaveGrad)" stroke-width="2.2" stroke-linecap="round" />
-          <path d="M 2 14 C 11 14, 15 6, 22 6 C 29 6, 32 22, 41 22 C 49 22, 53 10, 62 14" stroke="url(#promptWaveGrad)" stroke-width="1.2" stroke-opacity="0.55" stroke-linecap="round" />
-        </svg>
+  <div class="audio-prompt-overlay" id="audioPromptOverlay" role="dialog" aria-modal="true" aria-labelledby="audioPromptTitle" aria-describedby="audioPromptDesc" aria-hidden="true" tabindex="-1">
+    <button type="button" class="intro-close-btn" id="btnAudioPromptClose" aria-label="Chiudi introduzione" title="Chiudi (Esc)">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <line x1="6" y1="6" x2="18" y2="18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        <line x1="18" y1="6" x2="6" y2="18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+      </svg>
+    </button>
+
+    <div class="audio-prompt-card intro-screen-inner">
+      <div class="intro-header-block">
+        <img src="assets/logo-agora.png" alt="AGORÀ — Atelier sonoro per il Gioco, la Ricerca, l'Acustica" class="intro-logo-img">
+        <p class="intro-acronym">Atelier sonoro per il Gioco, la Ricerca, l'Acustica</p>
+        <div class="audio-prompt-icon" aria-hidden="true">
+          <svg class="audio-prompt-wave-svg" viewBox="0 0 120 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="promptWaveGrad" x1="0" y1="0" x2="120" y2="0" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="48%" stop-color="#22d3ee" />
+                <stop offset="100%" stop-color="#fbbf24" />
+              </linearGradient>
+            </defs>
+            <line x1="2" y1="13" x2="118" y2="13" stroke="rgba(255,255,255,0.14)" stroke-width="0.9" />
+            <path d="M 2 13 C 18 13, 24 3, 38 3 C 52 3, 58 23, 74 23 C 88 23, 98 7, 118 13" stroke="url(#promptWaveGrad)" stroke-width="1.8" stroke-linecap="round" />
+            <path d="M 2 13 C 20 13, 27 6, 40 6 C 54 6, 60 20, 76 20 C 90 20, 100 9, 118 13" stroke="url(#promptWaveGrad)" stroke-width="1" stroke-opacity="0.5" stroke-linecap="round" />
+          </svg>
+        </div>
       </div>
-      <h2 class="audio-prompt-title" id="audioPromptTitle">Attiva l'audio di AGORÀ</h2>
-      <p class="audio-prompt-desc" id="audioPromptDesc">
-        Il sito include registrazioni delle piazze, segnali di misura ESS e riscontri sonori. Scegli se navigare con l'audio attivo.
-      </p>
+
+      <h2 class="audio-prompt-title" id="audioPromptTitle">La voce delle piazze storiche in un laboratorio virtuale</h2>
+      <div class="audio-prompt-desc" id="audioPromptDesc">
+        <p>
+          <strong>AGORÀ</strong> è un progetto di ricerca sostenuto dai fondi europei della Regione Emilia-Romagna, nato per custodire il suono delle piazze storiche.
+        </p>
+        <p>
+          Attraverso rilievi acustici in 3D realizzati in <strong>5 città</strong> (Parma, Rimini, Faenza, Comacchio e Tresigallo), raccoglie la voce di <strong>11 piazze</strong> per renderla esplorabile in realtà virtuale e nella sala immersiva di Tresigallo, accessibile anche a chi ha fragilità o disabilità.
+        </p>
+      </div>
+
+      <div class="intro-guide-section" aria-label="Guida alla navigazione">
+        <span class="intro-guide-kicker">Come si naviga</span>
+        <div class="intro-guide-grid">
+          <div class="intro-guide-item">
+            <span class="intro-guide-step">01</span>
+            <h3 class="intro-guide-heading">Esplora le onde</h3>
+            <p class="intro-guide-text">Ogni cerchio apre una delle 5 fasi del laboratorio o le sezioni del progetto (Timeline, Gallery, Partner, Pubblicazioni, Crediti).</p>
+          </div>
+          <div class="intro-guide-item">
+            <span class="intro-guide-step">02</span>
+            <h3 class="intro-guide-heading">Ascolta il movimento</h3>
+            <p class="intro-guide-text">Passando sulle onde — o scorrendo su smartphone — i cerchi risuonano; all'interno trovi estratti reali delle piazze e demo interattive.</p>
+          </div>
+          <div class="intro-guide-item">
+            <span class="intro-guide-step">03</span>
+            <h3 class="intro-guide-heading">Muoviti liberamente</h3>
+            <p class="intro-guide-text">Clicca un'onda per entrare, usa il menu in alto per saltare tra le sezioni o torna sempre alla Home dal cerchio laterale.</p>
+          </div>
+        </div>
+      </div>
+
       <div class="audio-prompt-actions">
         <button type="button" class="audio-prompt-btn-primary" id="btnAudioPromptEnable">
-          Attiva Audio
+          Entra con audio
         </button>
         <button type="button" class="audio-prompt-btn-secondary" id="btnAudioPromptMute">
           Continua senza audio
@@ -569,6 +625,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=39"></script>
+  <script src="app.js?v=40"></script>
 </body>
 </html>

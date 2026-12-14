@@ -1880,6 +1880,7 @@
     audioPromptDismissed: false,
     suppressHoverAudioUntil: 0,
     introRippleAudioPlayed: false,
+    initialIntroStarted: false,
     initialIntroCompleted: false,
 
     circles: {}
@@ -2406,12 +2407,18 @@
   });
 
   const AUDIO_PROMPT_CONFIG = Object.freeze({
-    CHECK_DELAY_MS: 80,
+    CHECK_DELAY_MS: 0,
     VISIBLE_CLASS: 'visible',
+    REOPENED_CLASS: 'is-reopened',
     OVERLAY_ID: 'audioPromptOverlay',
     ENABLE_BTN_ID: 'btnAudioPromptEnable',
-    MUTE_BTN_ID: 'btnAudioPromptMute'
+    MUTE_BTN_ID: 'btnAudioPromptMute',
+    CLOSE_BTN_ID: 'btnAudioPromptClose',
+    INFO_BTN_ID: 'btnIntroInfo',
+    INFO_MOBILE_BTN_ID: 'btnIntroInfoMobile'
   });
+
+  let lastIntroTriggerEl = null;
 
   function updateAudioMuteUI() {
     const muteToggle = document.getElementById('btnAudioMute');
@@ -2463,34 +2470,84 @@
     }
   }
 
+  function scheduleInitialHomeEmergence(delayMs) {
+    if (state.initialIntroStarted || state.initialIntroCompleted || state.portalOpen) return;
+    setTimeout(function () {
+      if (!state.initialIntroStarted && !state.initialIntroCompleted && !state.portalOpen) {
+        triggerInitialEmergenceIntro();
+      }
+    }, typeof delayMs === 'number' ? delayMs : 120);
+  }
+
+  let introHideTimerId = null;
+
   function dismissAudioPrompt() {
     state.audioPromptDismissed = true;
     const overlay = document.getElementById(AUDIO_PROMPT_CONFIG.OVERLAY_ID);
     if (!overlay) return;
 
-    overlay.classList.remove(AUDIO_PROMPT_CONFIG.VISIBLE_CLASS);
+    const wasReopened = overlay.classList.contains(AUDIO_PROMPT_CONFIG.REOPENED_CLASS);
+    overlay.classList.remove(AUDIO_PROMPT_CONFIG.VISIBLE_CLASS, AUDIO_PROMPT_CONFIG.REOPENED_CLASS);
     overlay.setAttribute('aria-hidden', 'true');
+
+    if (introHideTimerId) clearTimeout(introHideTimerId);
+    introHideTimerId = setTimeout(function () {
+      if (!overlay.classList.contains(AUDIO_PROMPT_CONFIG.VISIBLE_CLASS)) {
+        overlay.classList.add('is-hidden');
+      }
+      introHideTimerId = null;
+    }, 340);
+
+    if (wasReopened && lastIntroTriggerEl && typeof lastIntroTriggerEl.focus === 'function') {
+      lastIntroTriggerEl.focus({ preventScroll: true });
+      lastIntroTriggerEl = null;
+    }
   }
 
-  // Mostra il prompt di attivazione audio al caricamento finché l'utente non sceglie
+  // Mostra la schermata introduttiva al primo caricamento finché l'utente non sceglie
   function showAudioPromptOnLoad() {
     if (state.audioPromptDismissed) return;
 
     const overlay = document.getElementById(AUDIO_PROMPT_CONFIG.OVERLAY_ID);
     if (!overlay) return;
 
+    if (introHideTimerId) {
+      clearTimeout(introHideTimerId);
+      introHideTimerId = null;
+    }
+    overlay.classList.remove('is-hidden', AUDIO_PROMPT_CONFIG.REOPENED_CLASS);
     overlay.classList.add(AUDIO_PROMPT_CONFIG.VISIBLE_CLASS);
     overlay.setAttribute('aria-hidden', 'false');
+    overlay.scrollTop = 0;
+    overlay.focus({ preventScroll: true });
+  }
 
-    const enableBtn = document.getElementById(AUDIO_PROMPT_CONFIG.ENABLE_BTN_ID);
-    if (enableBtn) {
-      enableBtn.focus({ preventScroll: true });
+  // Riapre la schermata introduttiva e guida tramite l'icona Info (senza alterare l'audio finché l'utente non sceglie)
+  function reopenIntroOverlay(triggerEl) {
+    closeMobileNavDrawer();
+    lastIntroTriggerEl = triggerEl || null;
+
+    const overlay = document.getElementById(AUDIO_PROMPT_CONFIG.OVERLAY_ID);
+    if (!overlay) return;
+
+    if (introHideTimerId) {
+      clearTimeout(introHideTimerId);
+      introHideTimerId = null;
     }
+    overlay.classList.remove('is-hidden');
+    void overlay.offsetWidth;
+    overlay.classList.add(AUDIO_PROMPT_CONFIG.REOPENED_CLASS, AUDIO_PROMPT_CONFIG.VISIBLE_CLASS);
+    overlay.setAttribute('aria-hidden', 'false');
+    overlay.scrollTop = 0;
+    overlay.focus({ preventScroll: true });
   }
 
   function initAudioPromptControls() {
     const enableBtn = document.getElementById(AUDIO_PROMPT_CONFIG.ENABLE_BTN_ID);
     const muteBtn = document.getElementById(AUDIO_PROMPT_CONFIG.MUTE_BTN_ID);
+    const closeBtn = document.getElementById(AUDIO_PROMPT_CONFIG.CLOSE_BTN_ID);
+    const infoBtn = document.getElementById(AUDIO_PROMPT_CONFIG.INFO_BTN_ID);
+    const infoMobileBtn = document.getElementById(AUDIO_PROMPT_CONFIG.INFO_MOBILE_BTN_ID);
 
     if (enableBtn) {
       enableBtn.addEventListener('click', function () {
@@ -2499,6 +2556,8 @@
         ensureAudioUnlocked(function () {
           if (state.portalOpen) playPhaseStepSound();
         });
+        // Garanzia di comparsa delle onde anche se l'audio fosse bloccato/non supportato
+        scheduleInitialHomeEmergence(240);
       });
     }
 
@@ -2506,16 +2565,45 @@
       muteBtn.addEventListener('click', function () {
         setAudioMuteMode(AUDIO_MUTE_MODE.MUTED);
         dismissAudioPrompt();
+        scheduleInitialHomeEmergence(120);
+      });
+    }
+
+    if (closeBtn) {
+      closeBtn.addEventListener('click', function () {
+        dismissAudioPrompt();
+        scheduleInitialHomeEmergence(120);
+      });
+    }
+
+    if (infoBtn) {
+      infoBtn.addEventListener('click', function () {
+        reopenIntroOverlay(infoBtn);
+      });
+    }
+
+    if (infoMobileBtn) {
+      infoMobileBtn.addEventListener('click', function () {
+        reopenIntroOverlay(infoMobileBtn);
       });
     }
 
     document.addEventListener('keydown', function (e) {
-      if (e.key !== 'Escape') return;
       const overlay = document.getElementById(AUDIO_PROMPT_CONFIG.OVERLAY_ID);
       if (!overlay || !overlay.classList.contains(AUDIO_PROMPT_CONFIG.VISIBLE_CLASS)) return;
 
-      setAudioMuteMode(AUDIO_MUTE_MODE.MUTED);
+      trapDialogFocus(e, overlay);
+
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      e.stopPropagation();
+
+      const isReopened = overlay.classList.contains(AUDIO_PROMPT_CONFIG.REOPENED_CLASS);
+      if (!isReopened) {
+        setAudioMuteMode(AUDIO_MUTE_MODE.MUTED);
+      }
       dismissAudioPrompt();
+      scheduleInitialHomeEmergence(120);
     });
   }
 
@@ -2539,9 +2627,14 @@
       markAudioActive(AUDIO_IDLE_CONFIG.UNLOCK_GRACE_MS);
       detachUnlockListeners();
       dismissAudioPrompt();
-      if (!state.introRippleAudioPlayed && !state.portalOpen) {
-        state.introRippleAudioPlayed = true;
-        triggerIntroExpansionRipple();
+      if (!state.portalOpen) {
+        if (!state.initialIntroStarted && !state.initialIntroCompleted) {
+          state.introRippleAudioPlayed = true;
+          triggerInitialEmergenceIntro();
+        } else if (!state.introRippleAudioPlayed) {
+          state.introRippleAudioPlayed = true;
+          triggerIntroExpansionRipple();
+        }
       }
       if (typeof callback === 'function') callback();
     }
@@ -4407,6 +4500,7 @@
   }
 
   function revealAllCirclesImmediately() {
+    state.initialIntroStarted = true;
     state.initialIntroCompleted = true;
     CIRCLES_REGISTRY.forEach(function (c) {
       const dom = circleDOM[c.id];
@@ -8079,7 +8173,8 @@
   // Dal cerchio più piccolo al più grande con movimento ondoso rapido e fluido
   // -------------------------------------------------------------------------
   function triggerInitialEmergenceIntro() {
-    if (state.initialIntroCompleted) return;
+    if (state.initialIntroStarted || state.initialIntroCompleted) return;
+    state.initialIntroStarted = true;
 
     if (audioCtx && audioCtx.state === 'running') {
       state.introRippleAudioPlayed = true;
@@ -8188,7 +8283,7 @@
     initPortalMediaCircle();
     initEventHandlers();
 
-    setTimeout(showAudioPromptOnLoad, AUDIO_PROMPT_CONFIG.CHECK_DELAY_MS);
+    showAudioPromptOnLoad();
 
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(refreshAllCircleGaps);
@@ -8202,9 +8297,6 @@
     if (initialRoute.type === ROUTE_TYPE.HOME) {
       renderPortalLabPhase(0, PHASE_TRANSITION.IMMEDIATE, URL_SYNC_MODE.NONE);
       updateDocumentTitle();
-
-      // Comparsa iniziale dal nulla delle ondine dalla più piccola alla più grande (ritmo rapido)
-      setTimeout(triggerInitialEmergenceIntro, 180);
       return;
     }
 
