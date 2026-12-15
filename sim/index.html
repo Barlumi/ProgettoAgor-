@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulatore Sala Immersiva — AGORÀ Tresigallo</title>
+<meta name="description" content="Simulatore 3D interattivo della Sala Immersiva AGORÀ di Tresigallo: proiezione ottagonale a 360° con 4 proiettori, cupola Ambisonics a 24 diffusori e array Wave Field Synthesis a 128 canali con ascolto binaurale in cuffia.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#030712;--panel:#080e1c;--surface:#0c1528;--line:rgba(148,163,184,.22);--ink:#f1f5f9;--mute:#b8c7d9;--proj:#fbbf24;--amb:#ff6b5b;--wfs:#38bdf8;--acc:var(--proj)}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+body[data-mode=ambisonics]{--acc:var(--amb)}body[data-mode=wfs]{--acc:var(--wfs)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+#app{height:100%;display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto minmax(0,1fr)}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:12px max(16px,2vw);border-bottom:1px solid var(--line);background:#040916}
+body[data-embed=true] header{padding:8px 14px;gap:8px 12px}
+body[data-embed=true] header h1,body[data-embed=true] .back-home{display:none}
+.back-home{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);text-decoration:none;font:600 13px "Plus Jakarta Sans",sans-serif;letter-spacing:.02em;white-space:nowrap}
+.back-home:hover{border-color:#38bdf8;color:#fff}
+h1{font:700 clamp(19px,2.2vw,26px)/1.1 "Space Grotesk",system-ui,sans-serif;margin:0;letter-spacing:-.01em;margin-right:auto}
+nav{display:flex;gap:4px;background:#050b16;border:1px solid var(--line);border-radius:10px;padding:4px}
+nav a{color:var(--mute);text-decoration:none;font:600 14px "Plus Jakarta Sans",sans-serif;padding:8px 13px;border-radius:7px;min-height:40px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+nav a i{width:9px;height:9px;border-radius:50%;display:inline-block}
+nav a[aria-current=page]{background:#132238;color:var(--ink);border:1px solid rgba(56,189,248,.28)}
+#stage{position:relative;overflow:hidden;background:#030712}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+#views{position:absolute;left:12px;top:12px;display:flex;gap:4px;background:rgba(4,9,22,.86);border:1px solid var(--line);border-radius:10px;padding:4px}
+#views button,.seg button,.tog{font:600 13px "Plus Jakarta Sans",sans-serif;color:var(--mute);background:transparent;border:0;border-radius:7px;padding:8px 12px;min-height:40px;cursor:pointer}
+#views button[aria-pressed=true],.seg button[aria-pressed=true]{background:#132238;color:var(--ink)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#load{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(4,9,22,.9);border:1px solid var(--line);border-radius:10px;padding:10px 16px;font-size:14px;color:var(--ink);pointer-events:none}
+body[data-embed=true] #load:not(.is-error){display:none}
+#hint{position:absolute;left:12px;bottom:12px;right:12px;color:var(--mute);font-size:13px;pointer-events:none;text-shadow:0 1px 2px #000}
+.lbl{position:absolute;left:0;top:0;font:600 12px "Plus Jakarta Sans",sans-serif;color:#fff;background:rgba(4,9,22,.8);border:1px solid rgba(148,163,184,.2);padding:2px 8px;border-radius:6px;white-space:nowrap;pointer-events:none;transform:translate(-50%,-50%)}
+.lbl.p{color:var(--proj)}.lbl.a{color:var(--amb)}.lbl.w{color:var(--wfs)}
+aside{border-left:1px solid var(--line);background:var(--panel);overflow-y:auto;padding:16px 18px 28px}
+aside section[hidden]{display:none}
+h2{font:700 20px/1.15 "Space Grotesk",system-ui,sans-serif;margin:4px 0 8px;color:var(--acc)}
+h3{font:700 14px "Space Grotesk",system-ui,sans-serif;margin:18px 0 6px;letter-spacing:.02em}
+aside p{margin:0 0 10px;font-size:14px;color:#d6e0ec}
+.seg{display:flex;flex-wrap:wrap;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px}
+.seg button{flex:1 1 auto}
+.row{display:grid;grid-template-columns:7.8em minmax(0,1fr) 4.2em;align-items:center;gap:10px;margin:6px 0;font-size:13px}
+.row output{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--acc);height:32px}
+.tog{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 2px;color:var(--ink)}
+.tog::before{content:"";width:36px;height:20px;border-radius:10px;background:#1e293b;box-shadow:inset 0 0 0 2px #1e293b;flex:none;transition:background .15s}
+.tog[aria-pressed=true]::before{background:var(--acc);box-shadow:inset 2px 0 0 2px var(--acc),inset 18px 0 0 2px #030712}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0}.btn{font:600 13px "Plus Jakarta Sans",sans-serif;color:var(--ink);background:#132238;border:1px solid var(--line);border-radius:9px;padding:9px 13px;min-height:42px;cursor:pointer;display:inline-flex;align-items:center}.btn:hover{border-color:var(--acc);background:#182b46}
+#scr{margin-top:22px;border-top:1px solid var(--line);padding-top:6px}
+.eq{width:100%;aspect-ratio:2/1;border-radius:6px;display:block;cursor:crosshair;background:#000;margin-top:10px;border:1px solid var(--line)}
+.cap{font-size:13px;color:var(--mute);margin:4px 0 0}
+.plist{margin:6px 0 10px}
+.plist div{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:7px 0;border-bottom:1px solid var(--line)}
+.plist div:last-child{border-bottom:0}
+.plist span{color:var(--mute)}
+#bars{display:flex;align-items:flex-end;gap:3px;height:84px;padding:6px 8px 0;background:var(--surface);border-radius:10px 10px 0 0}
+#bars i{flex:1;background:var(--amb);border-radius:2px 2px 0 0;min-height:1px}
+#bars i.n{background:#5b8cff}
+#bars i.gap{flex:.5;background:none}
+#rings{display:flex;gap:3px;padding:4px 8px 6px;background:var(--surface);border-radius:0 0 10px 10px;font-size:12px;color:var(--mute)}
+#audio{margin-top:20px;border-top:1px solid var(--line);padding-top:12px}
+#play{font:700 14px "Plus Jakarta Sans",sans-serif;background:var(--acc);color:#030712;border:0;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;width:100%}
+select{font:14px "Plus Jakarta Sans",sans-serif;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;width:100%;min-height:42px}
+.note{font-size:13px;color:var(--mute);border-left:2px solid var(--line);padding-left:10px;margin-top:14px}
+@media (max-width:860px){#app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 56vh auto;height:auto}html,body{height:auto}aside{border-left:0;border-top:1px solid var(--line);overflow:visible}}
+@media (prefers-reduced-motion:reduce){.tog::before{transition:none}}
+</style>
+</head>
+<body data-mode="projection">
+<div id="app">
+<header>
+  <a class="back-home" href="../">← AGORÀ</a>
+  <h1>Agorà Immersive Room · Tresigallo</h1>
+  <nav aria-label="Sistema">
+    <a href="#projection" data-m="projection"><i style="background:var(--proj)"></i>Proiezione</a>
+    <a href="#ambisonics" data-m="ambisonics"><i style="background:var(--amb)"></i>Ambisonics</a>
+    <a href="#wfs" data-m="wfs"><i style="background:var(--wfs)"></i>Wave Field</a>
+  </nav>
+</header>
+<div id="stage">
+  <div id="views" role="group" aria-label="Inquadratura">
+    <button data-v="orbit" aria-pressed="true">Panoramica</button>
+    <button data-v="seat" aria-pressed="false">Posto d'ascolto</button>
+    <button data-v="plan" aria-pressed="false">Pianta</button>
+  </div>
+  <div id="load">Caricamento modello della sala…</div>
+  <div id="hint">Trascina per ruotare · scorri per lo zoom · trascina le sfere o l'ascoltatore per spostarli</div>
+</div>
+<aside>
+  <section id="s-projection">
+    <h2>Proiezione</h2>
+    <p>Quattro proiettori a ottica corta Optoma 4K400STx sull'anello superiore illuminano ciascuno due schermi adiacenti dal lato opposto della sala. Il lato dell'ingresso non ha schermo.</p>
+    <div class="seg" role="group" id="pmode" aria-label="Modalità immagine">
+      <button data-p="0" aria-pressed="true">360° calibrato</button>
+      <button data-p="1" aria-pressed="false">Frame grezzo</button>
+      <button data-p="2" aria-pressed="false">Griglia calibrazione</button>
+      <button data-p="3" aria-pressed="false">Maschera schermi</button>
+    </div>
+    <p class="cap" id="pcap"></p>
+    <canvas id="map" class="eq" width="720" height="360" aria-label="Fotogramma equirettangolare con sagome degli schermi"></canvas>
+    <p class="cap">Le sagome mostrano la porzione di fotogramma ricevuta da ciascuno schermo. Trascina per ruotare.</p>
+    <div class="row"><label for="yaw">Rotazione</label><input id="yaw" type="range" min="-180" max="180" value="0"><output id="yawo">0°</output></div>
+    <div class="btns"><label class="btn" for="pano" tabindex="0">Carica immagine 360°</label><input id="pano" type="file" accept="image/*" hidden><button class="btn" id="panoreset" type="button">Scena di esempio</button></div>
+    <p class="cap" id="panocap">Equirettangolare 2:1. Il centro cade sullo schermo 4.</p>
+    <button class="tog" id="t-proj" aria-pressed="true">Proiettori attivi</button>
+    <button class="tog" id="t-beams" aria-pressed="true">Fasci di proiezione</button>
+    <h3>Proiettori</h3>
+    <div class="plist" id="plist"></div>
+  </section>
+
+  <section id="s-ambisonics" hidden>
+    <h2>Ambisonics</h2>
+    <p>24 diffusori RCF Compact M 05 disposti su tre anelli più un diffusore zenitale. Le scene sono master AmbiX di 3° ordine, decodificate con AllRADecoder in Plogue Bidule.</p>
+    <h3>Sorgente</h3>
+    <canvas id="map2" class="eq" width="720" height="360" aria-label="Posizione della sorgente sul fotogramma 360°"></canvas>
+    <p class="cap">Clicca o trascina per posizionare la sorgente.</p>
+    <div class="row"><label for="az">Azimut</label><input id="az" type="range" min="-180" max="180" value="40"><output id="azo"></output></div>
+    <div class="row"><label for="el">Elevazione</label><input id="el" type="range" min="-30" max="90" value="15"><output id="elo"></output></div>
+    <button class="tog" id="t-orbit" aria-pressed="false">Anima</button>
+    <h3>Decodificatore</h3>
+    <div class="seg" role="group" id="order" aria-label="Ordine Ambisonics">
+      <button data-o="1" aria-pressed="false">1° ordine</button>
+      <button data-o="2" aria-pressed="false">2° ordine</button>
+      <button data-o="3" aria-pressed="true">3° ordine</button>
+    </div>
+    <button class="tog" id="t-rE" aria-pressed="true">Pesi max-rE</button>
+    <div id="bars" aria-label="Guadagni diffusori"></div>
+    <div id="rings"></div>
+    <h3>Campo d'onda ad altezza orecchio</h3>
+    <button class="tog" id="t-afield" aria-pressed="true">Mostra</button>
+    <div class="row"><label for="af">Frequenza</label><input id="af" type="range" min="100" max="2000" step="10" value="400"><output id="afo"></output></div>
+    <p class="cap">Le frequenze più alte restringono lo sweet spot.</p>
+    <p class="note">I guadagni derivano da un decoder di campionamento semplificato, non da AllRADecoder. Una posizione dell'anello inferiore è vuota.</p>
+  </section>
+
+  <section id="s-wfs" hidden>
+    <h2>Wave Field Synthesis</h2>
+    <p>16 soundbar con 128 canali circondano gli schermi a 1,36 m di altezza, lasciando libero l'ingresso. Ritardi e guadagni per singolo canale ricostruiscono il fronte d'onda di una sorgente virtuale.</p>
+    <h3>Sorgente</h3>
+    <div class="seg" role="group" id="wtype" aria-label="Tipo di sorgente">
+      <button data-w="point" aria-pressed="true">Sorgente puntiforme</button>
+      <button data-w="plane" aria-pressed="false">Onda piana</button>
+    </div>
+    <p class="cap" id="wcap"></p>
+    <div class="row"><label for="wx">Sinistra / destra</label><input id="wx" type="range" min="-6" max="6" step="0.05" value="-1.2"><output id="wxo"></output></div>
+    <div class="row"><label for="wz">Avanti / indietro</label><input id="wz" type="range" min="-9" max="9" step="0.05" value="-5"><output id="wzo"></output></div>
+    <div class="row"><label for="wa">Direzione</label><input id="wa" type="range" min="-180" max="180" value="20"><output id="wao"></output></div>
+    <h3>Campo d'onda ad altezza barre</h3>
+    <button class="tog" id="t-wfield" aria-pressed="true">Mostra</button>
+    <div class="row"><label for="wf">Frequenza</label><input id="wf" type="range" min="100" max="2500" step="10" value="500"><output id="wfo"></output></div>
+    <div class="plist" id="wstats"></div>
+    <p class="cap">Sopra il limite di aliasing compaiono fronti d'onda secondari dietro a quello principale.</p>
+    <p class="note">Le barre operano attualmente come 8 sorgenti ampie nel decoder Ambisonics; l'integrazione WFS completa tramite WFSMixer è in sviluppo.</p>
+  </section>
+
+  <div id="scr">
+    <h3>Vista</h3>
+    <div class="row"><label for="sop">Schermi</label><input id="sop" type="range" min="0" max="100" value="100"><output id="sopo">100%</output></div>
+    <div class="row"><label for="lights">Luci sala</label><input id="lights" type="range" min="0" max="100" value="25"><output id="lightso">25%</output></div>
+  </div>
+  <div id="audio">
+    <h3>Ascolto in cuffia</h3>
+    <div class="row"><label for="sig">Suono</label><select id="sig"><option value="guitar">Chitarra pizzicata</option><option value="birds">Canto di uccelli</option><option value="noise">Impulsi di rumore</option></select><span></span></div>
+    <div class="row"><label for="vol">Volume</label><input id="vol" type="range" min="0" max="100" value="60"><output id="volo">60%</output></div>
+    <button id="play">Avvia audio</button>
+    <p class="cap" id="acap">Nella vista posto d'ascolto il suono ruota insieme alla testa.</p>
+  </div>
+</aside>
+</div>
+
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from './lib/loaders/GLTFLoader.js';
+import {OrbitControls} from './lib/controls/OrbitControls.js';
+{
+/* ---------- Data from the design model (room.glb.js = pavimento-e-tresigallo.glb without Draco, base64), metres, y up ---------- */
+const D={"spk":[[2.737,0.305,-0.005],[-2.699,0.275,0.005],[-0.005,0.305,-2.737],[0.005,0.275,2.699],[-1.939,0.305,-1.931],[-1.932,0.305,1.939],[1.975,0.229,-1.983],[2.813,1.6,1.197],[-2.708,1.6,-1.152],[1.323,1.6,-2.756],[-1.152,1.6,2.708],[-1.143,1.6,-2.835],[1.1,1.6,2.729],[-2.782,1.599,1.122],[2.729,1.6,-1.1],[2.737,2.762,-0.026],[-2.719,2.801,0.026],[-0.026,2.762,-2.737],[-0.093,2.802,2.717],[1.718,3.306,-1.705],[-1.695,3.35,1.682],[-1.705,3.306,-1.718],[1.682,3.35,1.695],[0.0,3.886,0.0]],
+
+"cols":[[1.305,3.077],[3.114,1.27],[3.114,-1.366],[1.381,-3.1],[-1.193,-3.1],[-3.031,-1.27],[-3.031,1.305],[-1.27,3.077]]};
+const ROOM={w:8.2,d:13.2,h:4.93};
+const C=343,EAR=1.2,BARY=1.363,DEG=Math.PI/180,TAU=Math.PI*2;
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const thetaOf=(x,z)=>Math.atan2(x,-z);              // 0 = front (−z), +90° = right (+x)
+const dirOf=(th,la)=>V(Math.sin(th)*Math.cos(la),Math.sin(la),-Math.cos(th)*Math.cos(la));
+const CENTER=V(0,EAR,0);
+const $=id=>document.getElementById(id);
+const S={mode:'projection',view:'orbit',pmode:0,yaw:0,lights:.25,beams:true,projOn:true,sop:1,
+  az:40,el:15,orbit:false,order:3,rE:true,afield:true,af:400,
+  wtype:'point',wx:-1.2,wz:-5,wa:20,wfield:true,wf:500,
+  L:V(0,0,0),audio:false,sig:'guitar',vol:.6};
+
+const SIM_MSG_TYPE = Object.freeze({
+  STATUS: 'agora-sim-status',
+  MODE: 'agora-sim-mode',
+  AUDIO: 'agora-sim-audio',
+  COMMAND: 'agora-sim-command'
+});
+
+const SIM_STATUS = Object.freeze({
+  LOADING: 'loading',
+  READY: 'ready',
+  DEGRADED: 'degraded'
+});
+
+const SIM_STAGE = Object.freeze({
+  DOWNLOADING: 'downloading',
+  BUILDING: 'building'
+});
+
+const SIM_COMMAND = Object.freeze({
+  PAUSE_AUDIO: 'pause-audio',
+  SET_MODE: 'set-mode'
+});
+
+const SIM_MODE_ALIASES = Object.freeze({
+  projection: 'projection',
+  proiezione: 'projection',
+  ambisonics: 'ambisonics',
+  wfs: 'wfs'
+});
+
+const isEmbedMode = new URLSearchParams(location.search).get('embed') === '1';
+if (isEmbedMode) {
+  document.body.dataset.embed = 'true';
+}
+
+function postToParent(payload) {
+  if (!window.parent || window.parent === window) return;
+  const origin = window.location.origin;
+  if (!origin || !origin.startsWith('http')) return;
+  try {
+    window.parent.postMessage(payload, origin);
+  } catch (_) {}
+}
+
+postToParent({type: SIM_MSG_TYPE.STATUS, status: SIM_STATUS.LOADING, stage: SIM_STAGE.DOWNLOADING});
+
+/* ---------- Renderer ---------- */
+const stage=$('stage');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+stage.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x030712);
+const camera=new THREE.PerspectiveCamera(50,1,0.02,100);
+camera.position.set(6,9.5,9);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.target.set(0,1.4,0);controls.enableDamping=true;controls.maxDistance=24;
+const hemi=new THREE.HemisphereLight(0xffffff,0x445055,2);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffffff,1.6);sun.position.set(-4,8,3);scene.add(sun);
+const ambL=new THREE.AmbientLight(0xffffff,.4);scene.add(ambL);
+const mat=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.7,metalness:0},o));
+const M={alu:mat(0xc7ccd0,{metalness:.6,roughness:.35}),grille:mat(0x2a2d30),proj:mat(0xf2f2f0),stand:mat(0x202224,{metalness:.4})};
+
+/* ---------- The design model ---------- */
+const walls=[];let unlit=[];
+const listener=new THREE.Group();scene.add(listener);
+const load=$('load');
+const glbReady=import('./room.glb.js').then(m=>{
+  load.textContent='Costruzione del modello 3D…';
+  postToParent({type: SIM_MSG_TYPE.STATUS, status: SIM_STATUS.LOADING, stage: SIM_STAGE.BUILDING});
+  const bin=Uint8Array.from(atob(m.default),c=>c.charCodeAt(0));
+  return new Promise((res,rej)=>new GLTFLoader().parse(bin.buffer,'',res,rej));
+});
+glbReady.then(g=>{
+  const root=g.scene;
+  root.traverse(o=>{
+    if(/^Cone/.test(o.name))o.visible=false;                      // helper cones from the Blender file
+    if(/^(Wall|Joint)_\d/.test(o.name)&&o.isMesh){o.material=o.material.clone();o.material.side=THREE.DoubleSide;const b=new THREE.Box3().setFromObject(o);const c=b.getCenter(V());const n=Math.abs(c.x)>Math.abs(c.z)?V(Math.sign(c.x),0,0):V(0,0,Math.sign(c.z));walls.push({o,c,n})}
+    if(o.isMesh&&o.material&&o.material.isMeshBasicMaterial)unlit.push(o.material);
+  });
+  root.updateMatrixWorld(true);const Y=V(0,1,0);
+  [...root.children].forEach(o=>{const bx=new THREE.Box3().setFromObject(o);if(bx.isEmpty())return;const c=bx.getCenter(V());
+    if(/^RCF/.test(o.name)&&c.y<.6){const[tx,tz]=toColumn(c.x,c.z);o.rotateOnWorldAxis(Y,Math.atan2(c.z*tx-c.x*tz,c.x*tx+c.z*tz));o.updateMatrixWorld(true);
+      const c2=new THREE.Box3().setFromObject(o).getCenter(V());o.position.x+=tx-c2.x;o.position.z+=tz-c2.z}
+    if(/^(Cube|Cone)/.test(o.name))o.visible=false;   // design-file bars; the installed layout is drawn below
+  });
+  const person=root.getObjectByName('PaoSeated');
+  scene.add(root);
+  if(person){listener.attach(person)}
+  load.hidden=true;refresh();
+  postToParent({type: SIM_MSG_TYPE.STATUS, status: SIM_STATUS.READY});
+}).catch(()=>{
+  load.classList.add('is-error');
+  load.textContent='Impossibile caricare il modello della sala. Schermi, diffusori e campi d\'onda restano attivi.';
+  postToParent({type: SIM_MSG_TYPE.STATUS, status: SIM_STATUS.DEGRADED});
+});
+
+/* ---------- Frame sides, screens, projectors ---------- */
+const cols=D.cols.map(([x,z])=>({x,z,th:thetaOf(x,z)})).sort((a,b)=>a.th-b.th);
+/* the lower Ambisonics ring is mounted at the column feet: rotate it 22.5° from the design file onto the columns */
+const LOW_ROT=22.5*DEG;
+function toColumn(x,z){const th=thetaOf(x,z)+LOW_ROT;const c=cols.reduce((b,c)=>{const d=Math.abs(Math.atan2(Math.sin(c.th-th),Math.cos(c.th-th)));return d<b.d?{c,d}:b},{c:null,d:9}).c;const r=Math.hypot(c.x,c.z),k=(r-.25)/r;return[c.x*k,c.z*k]}
+D.spk=D.spk.map(([x,y,z])=>{if(y>=.6)return[x,y,z];const[a,b]=toColumn(x,z);return[a,y,b]});
+function beam(a,b,t=.04,m=M.alu){const d=b.clone().sub(a);const g=new THREE.Mesh(new THREE.BoxGeometry(t,t,d.length()),m);g.position.copy(a).add(b).multiplyScalar(.5);g.lookAt(b);scene.add(g);return g}
+const cableM=new THREE.LineBasicMaterial({color:0x7d878e,transparent:true,opacity:.6});
+{const p=[];[[0,4],[2,6]].forEach(([a,b])=>p.push(V(cols[a].x,3.8,cols[a].z),V(cols[b].x,3.8,cols[b].z)));scene.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(p),cableM))}
+const sides=cols.map((c,i)=>{const n=cols[(i+1)%8];const a=V(c.x,0,c.z),b=V(n.x,0,n.z);const mid=a.clone().add(b).multiplyScalar(.5);
+  let deg=Math.round(((thetaOf(mid.x,mid.z)/DEG)+360)%360/45)*45%360;const k=((deg-225+360)%360)/45+1;return{a,b,mid,deg,k}});
+const SCREEN_R=2.55;   // screens hang just inside the WFS bars
+const SCREEN_COL=[0xff5d5d,0xffa24a,0xffe45a,0x6be36b,0x4ad8e0,0x4a8cff,0xb06bff];
+let panoCanvas=document.createElement('canvas');panoCanvas.width=2048;panoCanvas.height=1024;paintPano(panoCanvas);
+const mkPanoTex=cv=>{const t=new THREE.CanvasTexture(cv);t.wrapS=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t};
+let panoTex=mkPanoTex(panoCanvas);
+const SH_V=`uniform float fold;varying vec3 wp;void main(){vec3 p=position;p.z+=fold*(sin(p.x*23.)*.018+sin(p.x*7.1+p.y*1.3)*.012)*(0.4+0.6*smoothstep(0.,2.6,p.y+1.3));vec4 w=modelMatrix*vec4(p,1.);wp=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
+const SH_F=`uniform sampler2D pano;uniform int mode;uniform float yaw,thetaT,on,lights,srcOn,alpha;uniform vec3 eye,tint,srcDir,glowCol;uniform mat4 pvp;varying vec3 wp;
+const float PI=3.14159265;
+vec3 pano2(float th,float la){return texture2D(pano,vec2(fract((th-yaw)/(2.*PI)+.5),la/PI+.5)).rgb;}
+void main(){vec3 d=normalize(wp-eye);vec4 c=pvp*vec4(wp,1.);vec2 q=c.xy/c.w;float inside=(c.w>0.&&abs(q.x)<1.&&abs(q.y)<1.)?1.:0.;vec2 uv=q*.5+.5;
+vec3 fab=vec3(.7,.7,.68)*(.06+.94*lights);vec3 col=vec3(0.);
+if(mode==0)col=pano2(atan(d.x,-d.z),asin(clamp(d.y,-1.,1.)));
+else if(mode==1)col=pano2(thetaT+(uv.x-.5)*1.5708,(uv.y-.5)*.8836);
+else if(mode==2){vec2 g=abs(fract(uv*vec2(32.,18.))-.5);float l=step(.44,max(g.x,g.y));float e=step(.993,max(abs(q.x),abs(q.y)));col=vec3(.002)+vec3(.7)*max(l,e);}
+else col=tint*.8;
+vec3 o=fab*(mode==2?.25:1.)*(1.-on*inside*.75)+on*inside*col;
+if(srcOn>0.){float a=acos(clamp(dot(d,srcDir),-1.,1.));o+=glowCol*(smoothstep(.16,.0,a)*1.2+smoothstep(.45,.1,a)*.25)*srcOn;}
+gl_FragColor=vec4(o,alpha);
+#include <colorspace_fragment>
+}`;
+const screens=[],projectors=[],labels=[];
+function label(text,cls,pos,modes){const el=document.createElement('div');el.className='lbl '+cls;el.textContent=text;stage.appendChild(el);const L={el,pos,modes};labels.push(L);return L}
+sides.forEach(s=>{
+  const th=s.deg*DEG,u=V(Math.cos(th),0,Math.sin(th));
+  const w=2*SCREEN_R*Math.tan(22.5*DEG)-.06,y0=.12,y1=2.72,h=y1-y0;
+  const c=V(Math.sin(th)*SCREEN_R,(y0+y1)/2,-Math.cos(th)*SCREEN_R);
+  s.corners=[[-1,1],[1,1],[1,-1],[-1,-1]].map(([i,j])=>c.clone().add(u.clone().multiplyScalar(i*w/2)).add(V(0,j*h/2,0)));
+  if(s.k===8){const p=[...s.corners,s.corners[0]];const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(p),new THREE.LineDashedMaterial({color:0x9aa8b1,dashSize:.12,gapSize:.1}));l.computeLineDistances();scene.add(l);label('Ingresso (lato aperto)','',c.clone().setY(1.2),['projection']);return}
+  const m=new THREE.ShaderMaterial({vertexShader:SH_V,fragmentShader:SH_F,uniforms:{pano:{value:panoTex},mode:{value:0},yaw:{value:0},thetaT:{value:0},on:{value:1},lights:{value:.2},srcOn:{value:0},eye:{value:CENTER},tint:{value:new THREE.Color(SCREEN_COL[s.k-1])},srcDir:{value:V(0,0,-1)},glowCol:{value:new THREE.Color(0xff6b5b)},pvp:{value:new THREE.Matrix4()},fold:{value:1},alpha:{value:1}},side:THREE.DoubleSide,transparent:true});
+  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,h,64,20),m);mesh.position.copy(c);mesh.lookAt(V(0,c.y,0));scene.add(mesh);
+  s.mesh=mesh;screens.push(s);label(String(s.k),'p',c.clone().setY(2.95),['projection']);
+});
+/* projector p lights screens 2p-1 and 2p; it hangs at the column opposite the seam between them */
+const colAt=deg=>cols.reduce((b,c)=>{const d=Math.abs(((c.th/DEG-deg+540)%360)-180);return d<b.d?{c,d}:b},{c:null,d:1e9}).c;
+const beamGroup=new THREE.Group();scene.add(beamGroup);
+for(let p=1;p<=4;p++){
+  const tDeg=(247.5+90*(p-1))%360,pc=colAt((tDeg+180)%360);
+  const tgt=V(Math.sin(tDeg*DEG)*SCREEN_R*1.06,1.42,-Math.cos(tDeg*DEG)*SCREEN_R*1.06),pos=V(pc.x*.88,3.58,pc.z*.88);
+  const cam=new THREE.PerspectiveCamera(2*Math.atan(Math.tan(45*DEG)/(16/9))/DEG,16/9,.1,20);cam.position.copy(pos);cam.lookAt(tgt);cam.updateMatrixWorld();cam.updateProjectionMatrix();
+  const pvp=new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);
+  const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.BoxGeometry(.32,.11,.26),M.proj));
+  const lens=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.04,16),M.grille);lens.rotation.x=Math.PI/2;lens.position.set(.08,0,.13);g.add(lens);
+  g.position.copy(pos);g.lookAt(tgt);scene.add(g);
+  beam(pos.clone().add(V(0,.05,0)),V(pos.x,3.77,pos.z),.02);
+  const thetaT=thetaOf(tgt.x,tgt.z);
+  const pair=screens.filter(s=>s.k===2*p-1||s.k===2*p);
+  pair.forEach(s=>{s.mesh.material.uniforms.pvp.value=pvp;s.mesh.material.uniforms.thetaT.value=thetaT});
+  const tri=[];pair.forEach(s=>{const c=s.corners;for(let i=0;i<4;i++)tri.push(pos,c[i],c[(i+1)%4])});
+  beamGroup.add(new THREE.Mesh(new THREE.BufferGeometry().setFromPoints(tri),new THREE.MeshBasicMaterial({color:0xfff6e0,transparent:true,opacity:.05,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending})));
+  const far=6.6,fr=[];const ndc=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>V(x,y,.5).unproject(cam).sub(pos).normalize().multiplyScalar(far).add(pos));
+  ndc.forEach((q,i)=>fr.push(pos,q,q,ndc[(i+1)%4]));
+  const fl=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(fr),new THREE.LineDashedMaterial({color:0xf3efe6,dashSize:.1,gapSize:.12,transparent:true,opacity:.35}));fl.computeLineDistances();beamGroup.add(fl);
+  projectors.push({p,pos,tgt,pair:pair.map(s=>s.k),throw:pos.distanceTo(tgt)});
+  label('P'+p,'p',pos.clone().add(V(0,.22,0)),['projection']);
+}
+
+/* ---------- Ambisonics speakers (the RCF models come from the GLB; these are their centres) ---------- */
+const haloTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.45)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+const ringOf=y=>y<.6?0:y<2?1:y<3.6?2:3;
+const spk=D.spk.map(([x,y,z])=>{
+  const pos=V(x,y,z);
+  const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:haloTex,color:0xff6b5b,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));halo.position.copy(pos);halo.scale.setScalar(.01);scene.add(halo);
+  const R=pos.distanceTo(CENTER);return{pos,dir:pos.clone().sub(CENTER).normalize(),R,ring:ringOf(y),halo,g:0};
+});
+const Rmax=Math.max(...spk.map(s=>s.R));
+const spkOrder=spk.map((s,i)=>i).sort((a,b)=>spk[a].ring-spk[b].ring||thetaOf(spk[a].pos.x,spk[a].pos.z)-thetaOf(spk[b].pos.x,spk[b].pos.z));
+
+/* ---------- WFS: soundbars are in the GLB; add stands and the 128 driver positions ---------- */
+// 16 straight 1 m bars, end to end, along a 7-sided octagon path from the left edge of the opening (202.5°) round to its right edge (157.5°)
+function barLayout(N=16,L=1){
+  const DEG=Math.PI/180,P=(a,deg)=>{const R=a/Math.cos(22.5*DEG),t=deg*DEG;return[Math.sin(t)*R,-Math.cos(t)*R]};
+  const walk=a=>{const v=[];for(let i=0;i<8;i++)v.push(P(a,202.5+45*i));
+    const seg=[];let tot=0;for(let i=0;i<7;i++){const l=Math.hypot(v[i+1][0]-v[i][0],v[i+1][1]-v[i][1]);seg.push(l);tot+=l}
+    const at=s=>{let i=0;while(i<6&&s>seg[i]){s-=seg[i];i++}const f=s/seg[i];return[v[i][0]+(v[i+1][0]-v[i][0])*f,v[i][1]+(v[i+1][1]-v[i][1])*f]};
+    let s=0,p=at(0);const pts=[p];
+    for(let k=0;k<N;k++){let lo=s,hi=s+L*1.5;for(let j=0;j<50;j++){const m=(lo+hi)/2,q=at(m);Math.hypot(q[0]-p[0],q[1]-p[1])<L?lo=m:hi=m}s=lo;p=at(s);pts.push(p)}
+    return{pts,left:tot-s,end:v[7]}};
+  let lo=2.3,hi=3.2;for(let j=0;j<60;j++){const m=(lo+hi)/2;walk(m).left>0?hi=m:lo=m}
+  return{a:(lo+hi)/2,...walk((lo+hi)/2)};
+}
+/* as installed: 16 bars follow the screen octagon just outside the screens, ending at the screen edges beside the opening */
+const BL=barLayout();
+const bars=BL.pts.slice(0,-1).map((p,i)=>{const q=BL.pts[i+1];const a=V(p[0],BARY,p[1]),b=V(q[0],BARY,q[1]);const c=a.clone().add(b).multiplyScalar(.5),u=b.clone().sub(a).normalize();let n=V(-u.z,0,u.x);if(n.dot(V(-c.x,0,-c.z))<0)n.negate();return{c,u,n,th:thetaOf(c.x,c.z),len:1}});
+const WOOD=mat(0xc9a77a,{roughness:.8}),FRONT=mat(0x161819);
+bars.forEach(b=>{const g=new THREE.Group();g.position.copy(b.c);g.lookAt(b.c.clone().add(b.n));scene.add(g);
+  g.add(new THREE.Mesh(new THREE.BoxGeometry(.995,.15,.2),WOOD));const f=new THREE.Mesh(new THREE.PlaneGeometry(.98,.11),FRONT);f.position.z=.101;g.add(f);
+  for(const s of[-1,1]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.025,1.45,.025),M.stand);leg.position.set(0,-.66,0);leg.rotation.z=s*.62;g.add(leg)}});
+const drivers=[];{const N=128;let cum=0;bars.forEach(b=>{const n=Math.round(N*(cum+1)/bars.length)-Math.round(N*cum/bars.length);cum++;
+  for(let i=0;i<n;i++){const t=(i+.5)/n-.5;drivers.push({p:b.c.clone().add(b.u.clone().multiplyScalar(t*.96)).add(b.n.clone().multiplyScalar(.105)),n:b.n,g:0,tau:0})}})}
+const spacing=bars.reduce((a,b)=>a+b.len,0)/drivers.length;
+const dMesh=new THREE.InstancedMesh(new THREE.SphereGeometry(.028,10,8),new THREE.MeshBasicMaterial({color:0xffffff}),drivers.length);
+{const m4=new THREE.Matrix4();drivers.forEach((d,i)=>{m4.makeTranslation(d.p.x,d.p.y,d.p.z);dMesh.setMatrixAt(i,m4);dMesh.setColorAt(i,new THREE.Color(0x333333))})}
+scene.add(dMesh);
+const barPoly=bars.flatMap(b=>[b.c.clone().add(b.u.clone().multiplyScalar(-.5)),b.c.clone().add(b.u.clone().multiplyScalar(.5))]);
+const inArray=(x,z)=>{let ins=false;for(let i=0,j=barPoly.length-1;i<barPoly.length;j=i++){const a=barPoly[i],b=barPoly[j];if(((a.z>z)!==(b.z>z))&&(x<(b.x-a.x)*(z-a.z)/(b.z-a.z)+a.x))ins=!ins}return ins};
+
+/* ---------- Listener hit area and sources ---------- */
+const hitL=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,1.4,12),new THREE.MeshBasicMaterial({visible:false}));hitL.position.y=.7;listener.add(hitL);
+const lLbl=label('Ascoltatore','',V(),['ambisonics','wfs']);
+const orbMat=c=>new THREE.MeshBasicMaterial({color:c});
+const aOrb=new THREE.Mesh(new THREE.SphereGeometry(.11,24,16),orbMat(0xff6b5b));scene.add(aOrb);
+const aLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(),V()]),new THREE.LineBasicMaterial({color:0xff6b5b,transparent:true,opacity:.6}));scene.add(aLine);
+const wOrb=new THREE.Mesh(new THREE.SphereGeometry(.13,24,16),orbMat(0x38bdf8));scene.add(wOrb);
+const wStem=new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(),V()]),new THREE.LineBasicMaterial({color:0x38bdf8,transparent:true,opacity:.6}));scene.add(wStem);
+const wArrow=new THREE.ArrowHelper(V(1,0,0),V(),1.4,0x38bdf8,.3,.18);scene.add(wArrow);
+const aLbl=label('Sorgente virtuale','a',V(),['ambisonics']),wLbl=label('Sorgente virtuale','w',V(),['wfs']);
+
+/* ---------- Wave-field plane (shared by Ambisonics and WFS) ---------- */
+const fData=new Float32Array(128*2*4);
+const fTex=new THREE.DataTexture(fData,128,2,THREE.RGBAFormat,THREE.FloatType);fTex.needsUpdate=true;
+const field=new THREE.Mesh(new THREE.PlaneGeometry(ROOM.w,ROOM.d,1,1),new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,
+  uniforms:{src:{value:fTex},n:{value:0},f:{value:500},t:{value:0},scale:{value:1},pw:{value:.5},cPos:{value:new THREE.Color(0x38bdf8)},cNeg:{value:new THREE.Color(0x2a3d8f)}},
+  vertexShader:`varying vec3 wp;void main(){vec4 w=modelMatrix*vec4(position,1.);wp=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+  fragmentShader:`uniform sampler2D src;uniform int n;uniform float f,t,scale,pw;uniform vec3 cPos,cNeg;varying vec3 wp;
+  void main(){float k=6.2831853*f/343.;float re=0.;for(int i=0;i<128;i++){if(i>=n)break;vec4 a=texelFetch(src,ivec2(i,0),0);vec4 b=texelFetch(src,ivec2(i,1),0);
+  float r=length(wp-a.xyz)+.02;re+=a.w*cos(6.2831853*t*.8-k*r-6.2831853*f*b.x)/pow(r,pw);}
+  float v=clamp(re*scale,-1.,1.);vec3 c=v>0.?cPos:cNeg;gl_FragColor=vec4(c*(.35+.65*abs(v)),abs(v)*.82);
+  #include <colorspace_fragment>
+  }`}));
+field.rotation.x=-Math.PI/2;scene.add(field);
+
+/* ---------- Ambisonics decoding (sampling decoder, optional max-rE) ---------- */
+const Pn=(n,x)=>n===0?1:n===1?x:n===2?(3*x*x-1)/2:(5*x*x*x-3*x)/2;
+function srcDir(){return dirOf(S.az*DEG,S.el*DEG)}           // S.az: + = right (video convention)
+function decode(){
+  const s=srcDir(),N=S.order,a=137.9*DEG/(N+1.51);
+  const w=[0,1,2,3].map(n=>n>N?0:S.rE?Pn(n,Math.cos(a)):1);
+  let e=0;spk.forEach(k=>{const x=k.dir.dot(s);let g=0;for(let n=0;n<=N;n++)g+=(2*n+1)*w[n]*Pn(n,x);k.g=g;e+=g*g});
+  e=Math.sqrt(e)||1;spk.forEach(k=>k.g/=e);
+}
+/* ---------- WFS driving functions (2.5D, simplified) ---------- */
+function wfsDrive(){
+  const xs=V(S.wx,BARY,S.wz),Lp=V(S.L.x,BARY,S.L.z);let mode=S.wtype;
+  if(mode==='point'&&inArray(xs.x,xs.z))mode='focused';
+  if(mode==='plane'){const d=V(Math.sin(S.wa*DEG),0,-Math.cos(S.wa*DEG)).negate();
+    drivers.forEach(q=>{const c=d.dot(q.n);q.g=c>0?c:0;q.tau=q.p.dot(d)/C});}
+  else if(mode==='point'){drivers.forEach(q=>{const v=q.p.clone().sub(xs);const r=v.length();const c=v.dot(q.n)/r;q.g=c>0?c/Math.sqrt(r):0;q.tau=r/C})}
+  else{let d=Lp.clone().sub(xs);d=d.length()<.3?V(0,0,1):d.normalize();
+    drivers.forEach(q=>{const v=xs.clone().sub(q.p);const r=v.length();const c=v.dot(q.n)/r;const behind=v.dot(d)>0;q.g=(c>0&&behind)?c/Math.sqrt(r):0;q.tau=-r/C;});}
+  const mn=Math.min(...drivers.map(q=>q.tau));drivers.forEach(q=>q.tau-=mn);
+  const sum=drivers.reduce((a,q)=>a+q.g,0)||1;drivers.forEach(q=>q.g/=sum);
+  return mode;
+}
+function fillField(list,pw,f){
+  list.forEach((q,i)=>{fData.set([q.p.x,q.p.y,q.p.z,q.g],i*4);fData.set([q.tau,0,0,0],(128+i)*4)});
+  fTex.needsUpdate=true;const u=field.material.uniforms;u.n.value=list.length;u.pw.value=pw;u.f.value=f;
+  const k=TAU*f/C;let m=0;for(const [ox,oz] of[[0,0],[.6,0],[-.6,0],[0,.6],[0,-.6],[1.2,1.2],[-1.2,-1.2]]){const x=V(S.L.x+ox,field.position.y,S.L.z+oz);let re=0,im=0;
+    list.forEach(q=>{const r=x.distanceTo(q.p)+.02;const ph=k*r+TAU*f*q.tau;const a=q.g/Math.pow(r,pw);re+=a*Math.cos(ph);im+=a*Math.sin(ph)});m=Math.max(m,Math.hypot(re,im))}
+  u.scale.value=m>1e-6?.85/m:1;
+}
+
+/* ---------- Panorama: a procedural 360° plaza in rationalist style ---------- */
+function paintPano(cv){
+  const x=cv.getContext('2d'),W=cv.width,H=cv.height,hz=H*.5;
+  const sky=x.createLinearGradient(0,0,0,hz);sky.addColorStop(0,'#2f6fb5');sky.addColorStop(.7,'#8fc0e6');sky.addColorStop(1,'#dbeaf3');x.fillStyle=sky;x.fillRect(0,0,W,hz);
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  x.fillStyle='rgba(255,255,255,.75)';for(let i=0;i<26;i++){const cx=rnd()*W,cy=hz*(.18+rnd()*.5),s=20+rnd()*60;for(let j=0;j<6;j++){x.beginPath();x.ellipse(cx+(j-3)*s*.55,cy+Math.sin(j)*s*.12,s*.7,s*.32,0,0,TAU);x.fill()}}
+  const sx=W*(.5+60/360);x.fillStyle='rgba(255,250,220,.9)';x.beginPath();x.arc(sx,hz*.32,26,0,TAU);x.fill();
+  const gr=x.createLinearGradient(0,hz,0,H);gr.addColorStop(0,'#cfc6b4');gr.addColorStop(1,'#8b8273');x.fillStyle=gr;x.fillRect(0,hz,W,H-hz);
+  x.strokeStyle='rgba(90,80,65,.35)';x.lineWidth=2;for(let i=-40;i<=40;i++){x.beginPath();x.moveTo(W/2+i*W/80,hz+2);x.lineTo(W/2+i*W/80*1.02,H);x.stroke()}
+  for(let r=1;r<14;r++){const y=hz+(H-hz)*(1-1/(1+r*.5));x.beginPath();x.moveTo(0,y);x.lineTo(W,y);x.stroke()}
+  const lonX=d=>W*(.5+d/360);
+  const block=(d0,d1,top,col,win)=>{const a=lonX(d0),b=lonX(d1),t=hz-top;x.fillStyle=col;x.fillRect(a,t,b-a,top+3);x.fillStyle='rgba(0,0,0,.08)';x.fillRect(a,t,b-a,6);
+    if(win){x.fillStyle='#3d4a55';const rows=Math.floor(top/38);for(let r=0;r<rows;r++)for(let c=a+14;c<b-24;c+=30)x.fillRect(c,t+16+r*38,16,20)}};
+  const arcade=(d0,d1,h)=>{const a=lonX(d0),b=lonX(d1);x.fillStyle='#efe9dc';x.fillRect(a,hz-h,b-a,h+3);x.fillStyle='#6b6458';for(let c=a+8;c<b-30;c+=34){x.beginPath();x.moveTo(c,hz+3);x.lineTo(c,hz-h*.55);x.arc(c+13,hz-h*.55,13,Math.PI,0);x.lineTo(c+26,hz+3);x.fill()}};
+  const pine=(d,s)=>{const c=lonX(d);x.fillStyle='#5a4532';x.fillRect(c-3,hz-s*1.3,6,s*1.3+3);x.fillStyle='#2f5a3a';x.beginPath();x.ellipse(c,hz-s*1.35,s*.9,s*.32,0,0,TAU);x.fill();x.fillStyle='#3d7048';x.beginPath();x.ellipse(c-s*.2,hz-s*1.45,s*.55,s*.2,0,0,TAU);x.fill()};
+  block(-28,28,150,'#f2efe8',true);x.fillStyle='#f7f5f0';x.fillRect(lonX(-9),hz-200,lonX(9)-lonX(-9),60);x.fillStyle='#2c3640';x.font='bold 40px sans-serif';x.textAlign='center';x.fillText('SOGNI',W/2,hz-157);
+  arcade(30,70,90);block(72,100,120,'#e8d9c2',true);pine(105,70);pine(118,62);arcade(125,165,85);block(168,200,135,'#f0eadf',true);
+  block(-200,-170,110,'#e9e2d4',true);pine(-160,66);arcade(-150,-108,92);block(-104,-62,160,'#f4f1ea',true);x.fillStyle='#f4f1ea';x.fillRect(lonX(-90),hz-260,lonX(-80)-lonX(-90),100);pine(-55,72);pine(-42,58);
+  block(200-360,-180,135,'#f0eadf',true);
+  x.fillStyle='rgba(40,40,40,.25)';x.fillRect(lonX(-6),hz+60,lonX(6)-lonX(-6),8);
+}
+function drawMap(cv,showSrc){
+  const x=cv.getContext('2d'),W=cv.width,H=cv.height;
+  const off=((S.yaw/360)*W%W+W)%W;
+  x.drawImage(panoCanvas,0,0,panoCanvas.width,panoCanvas.height,off,0,W,H);x.drawImage(panoCanvas,0,0,panoCanvas.width,panoCanvas.height,off-W,0,W,H);
+  x.fillStyle='rgba(0,0,0,.35)';x.fillRect(0,0,W,H);
+  screens.forEach(s=>{const c=s.corners,pts=[];const ed=(a,b)=>{for(let i=0;i<=16;i++){const p=a.clone().lerp(b,i/16).sub(CENTER).normalize();pts.push([thetaOf(p.x,p.z)/DEG,Math.asin(p.y)/DEG])}};
+    ed(c[0],c[1]);ed(c[2],c[3]);const ref=pts[8][0];pts.forEach(p=>{while(p[0]-ref>180)p[0]-=360;while(p[0]-ref<-180)p[0]+=360});
+    const col='#'+new THREE.Color(SCREEN_COL[s.k-1]).getHexString(THREE.SRGBColorSpace);
+    for(const sh of[-360,0,360]){x.beginPath();pts.forEach(([t,l],i)=>{const X=(t+sh)/360*W+W/2,Y=(.5-l/180)*H;i?x.lineTo(X,Y):x.moveTo(X,Y)});x.closePath();
+      x.fillStyle=col+(S.mode==='projection'&&S.pmode===3?'99':'22');x.fill();x.strokeStyle=col;x.lineWidth=3;x.stroke();
+      const X=(ref+sh)/360*W+W/2;x.fillStyle='#fff';x.font='bold 26px "Plus Jakarta Sans",sans-serif';x.textAlign='center';x.fillText(s.k,X,H*.5+10)}});
+  x.fillStyle='rgba(255,255,255,.75)';x.font='600 18px "Plus Jakarta Sans",sans-serif';x.textAlign='center';x.fillText('fronte',W/2,24);
+  if(showSrc){const X=(S.az/360+.5)*W,Y=(.5-S.el/180)*H;x.strokeStyle='#fff';x.lineWidth=3;x.fillStyle='#ff6b5b';x.beginPath();x.arc(X,Y,11,0,TAU);x.fill();x.stroke()}
+}
+
+/* ---------- Audio: binaural preview with WebAudio HRTF panners ---------- */
+const A={};
+function makeBuffers(ac){
+  const sr=ac.sampleRate,len=sr*4,mk=f=>{const b=ac.createBuffer(1,len,sr),d=b.getChannelData(0);f(d,sr);let m=0;for(const v of d)m=Math.max(m,Math.abs(v));for(let i=0;i<len;i++)d[i]*=.9/(m||1);return b};
+  return{
+   guitar:mk((d,sr)=>{const notes=[82.4,110,146.8,196,246.9,329.6,246.9,196];notes.forEach((f,j)=>{const st=Math.floor(j*sr*.5),P=Math.round(sr/f);const buf=new Float32Array(P).map(()=>Math.random()*2-1);for(let i=0;i<sr*2&&st+i<d.length;i++){const k=i%P;const v=buf[k];buf[k]=.996*.5*(v+buf[(k+1)%P]);d[st+i]+=v*.6}})}),
+   birds:mk((d,sr)=>{let t=0;while(t<3.7){const dur=.06+Math.random()*.12,f0=2500+Math.random()*2500,sw=(Math.random()-.5)*3000;let ph=0;const st=Math.floor(t*sr);for(let i=0;i<dur*sr&&st+i<d.length;i++){const u=i/(dur*sr);ph+=TAU*(f0+sw*u+300*Math.sin(TAU*30*u))/sr;d[st+i]+=Math.sin(ph)*Math.sin(Math.PI*u)}t+=dur+(Math.random()<.3?.4:.05)}}),
+   noise:mk((d,sr)=>{let b0=0,b1=0,b2=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;b0=.99765*b0+w*.099;b1=.963*b1+w*.2965;b2=.57*b2+w*1.0526;const on=(i/sr)%.6<.22?1:0;d[i]=(b0+b1+b2+w*.1848)*on}})};
+}
+function setPos(p,v){if(p.positionX){p.positionX.value=v.x;p.positionY.value=v.y;p.positionZ.value=v.z}else p.setPosition(v.x,v.y,v.z)}
+function startAudio(){
+  if (navigator.audioSession) {
+    try { navigator.audioSession.type = 'playback'; } catch (_) {}
+  }
+  const ac=A.ac=new (window.AudioContext||window.webkitAudioContext)();A.buf=makeBuffers(ac);
+  A.master=ac.createGain();A.master.gain.value=S.vol;A.master.connect(ac.destination);
+  A.bus=ac.createGain();A.ambBus=ac.createGain();A.wfsBus=ac.createGain();A.bus.connect(A.ambBus);A.bus.connect(A.wfsBus);
+  A.amb=spk.map(k=>{const g=ac.createGain(),dl=ac.createDelay(.1),p=ac.createPanner();p.panningModel='HRTF';p.distanceModel='inverse';p.rolloffFactor=0;setPos(p,k.pos);A.ambBus.connect(g);g.connect(dl);dl.connect(p);p.connect(A.master);return{g,dl}});
+  A.wp=ac.createPanner();A.wp.panningModel='HRTF';A.wp.distanceModel='inverse';A.wp.refDistance=1;A.wp.rolloffFactor=1;A.wg=ac.createGain();A.wfsBus.connect(A.wg);A.wg.connect(A.wp);A.wp.connect(A.master);
+  playSig();
+}
+function playSig(){if(!A.ac)return;if(A.src)try{A.src.stop()}catch(e){}const s=A.ac.createBufferSource();s.buffer=A.buf[S.sig];s.loop=true;s.connect(A.bus);s.start();A.src=s}
+function updateAudio(){
+  if(!A.ac||!S.audio)return;const t=A.ac.currentTime,ear=V(S.L.x,EAR,S.L.z),L=A.ac.listener;
+  if(L.positionX){L.positionX.value=ear.x;L.positionY.value=ear.y;L.positionZ.value=ear.z}else L.setPosition(ear.x,ear.y,ear.z);
+  const f=S.view==='seat'?camera.getWorldDirection(V()):V(0,0,-1);
+  if(L.forwardX){L.forwardX.value=f.x;L.forwardY.value=f.y;L.forwardZ.value=f.z;L.upX.value=0;L.upY.value=1;L.upZ.value=0}else L.setOrientation(f.x,f.y,f.z,0,1,0);
+  const amb=S.mode!=='wfs';A.ambBus.gain.setTargetAtTime(amb?1:0,t,.05);A.wfsBus.gain.setTargetAtTime(amb?0:1,t,.05);
+  spk.forEach((k,i)=>{const r=k.pos.distanceTo(ear);A.amb[i].g.gain.setTargetAtTime(k.g*k.R/r,t,.03);A.amb[i].dl.delayTime.setTargetAtTime((Rmax-k.R)/C+r/C,t,.03)});
+  if(S.wtype==='plane'){const d=V(Math.sin(S.wa*DEG),0,-Math.cos(S.wa*DEG));setPos(A.wp,ear.clone().add(d.multiplyScalar(60)));A.wp.refDistance=60}
+  else{setPos(A.wp,V(S.wx,BARY,S.wz));A.wp.refDistance=1}
+  A.wg.gain.setTargetAtTime(1.2,t,.05);
+}
+
+/* ---------- UI wiring ---------- */
+const PCAP=['Ogni schermo mostra la porzione di fotogramma 360° vista dal centro della sala.','Ogni proiettore invia un ritaglio non corretto: l\'immagine si deforma e si spezza sulle giunzioni.','Griglia nello spazio del proiettore usata per la calibrazione. Gran parte del fotogramma cade fuori dagli schermi.','Regioni degli schermi, come nella maschera equirettangolare usata per il montaggio.'];
+function setMode(rawMode){
+  const normalized=(rawMode||'').trim().toLowerCase();
+  const m=SIM_MODE_ALIASES[normalized]||'projection';
+  S.mode=m;document.body.dataset.mode=m;
+  document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.dataset.m===m?'page':'false'));
+  ['projection','ambisonics','wfs'].forEach(k=>$('s-'+k).hidden=k!==m);
+  refresh();
+  postToParent({type: SIM_MSG_TYPE.MODE, mode: m});
+}
+addEventListener('hashchange',()=>setMode(location.hash.slice(1)));
+document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();try{history.replaceState(null,'','#'+a.dataset.m)}catch(_){}setMode(a.dataset.m)}));
+const press=(sel,attr,fn)=>document.querySelectorAll(sel).forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll(sel).forEach(o=>o.setAttribute('aria-pressed',o===b));fn(b.dataset[attr]);refresh()}));
+press('#pmode button','p',v=>S.pmode=+v);press('#order button','o',v=>S.order=+v);press('#wtype button','w',v=>S.wtype=v);
+press('#views button','v',v=>setView(v));
+const tog=(id,key)=>$(id).addEventListener('click',e=>{S[key]=!S[key];e.currentTarget.setAttribute('aria-pressed',S[key]);refresh()});
+tog('t-beams','beams');tog('t-proj','projOn');tog('t-orbit','orbit');tog('t-rE','rE');tog('t-afield','afield');tog('t-wfield','wfield');
+const rng=(id,key,f=v=>v)=>$(id).addEventListener('input',e=>{S[key]=f(+e.target.value);refresh()});
+rng('yaw','yaw');rng('lights','lights',v=>v/100);rng('az','az');rng('el','el');rng('af','af');rng('wx','wx');rng('wz','wz');rng('wa','wa');rng('wf','wf');rng('vol','vol',v=>v/100);
+$('sig').addEventListener('change',e=>{S.sig=e.target.value;playSig()});
+rng('sop','sop',v=>v/100);
+function usePano(cv){const old=panoTex;panoCanvas=cv;panoTex=mkPanoTex(cv);screens.forEach(s=>s.mesh.material.uniforms.pano.value=panoTex);old.dispose();refresh()}
+$('pano').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f),img=new Image();
+  img.onload=()=>{const w=Math.min(img.naturalWidth,renderer.capabilities.maxTextureSize,8192),h=Math.round(w/2);const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(url);
+    const r=img.naturalWidth/img.naturalHeight;$('panocap').textContent=`Immagine: ${f.name} (${img.naturalWidth}×${img.naturalHeight})`+(Math.abs(r-2)>.03?' — rapporto diverso da 2:1, adattata allo schermo.':'.');usePano(cv)};
+  img.onerror=()=>{URL.revokeObjectURL(url);$('panocap').textContent='Il file selezionato non è un\'immagine valida.'};img.src=url;e.target.value=''});
+document.querySelector('label[for=pano]').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('pano').click()}});
+$('panoreset').addEventListener('click',()=>{const cv=document.createElement('canvas');cv.width=2048;cv.height=1024;paintPano(cv);$('panocap').textContent='Scena di esempio attiva.';usePano(cv)});
+function stopSimulatorAudio(){
+  if(A.ac && A.ac.state==='running'){
+    try{A.ac.suspend()}catch(_){}
+  }
+  S.audio=false;
+  $('play').textContent='Avvia audio';
+  postToParent({type: SIM_MSG_TYPE.AUDIO, playing: false});
+}
+$('play').addEventListener('click',()=>{try{if(!A.ac)startAudio();if(S.audio){stopSimulatorAudio()}else{A.ac.resume();S.audio=true;$('play').textContent='Ferma audio';postToParent({type: SIM_MSG_TYPE.AUDIO, playing: true})}}catch(e){$('acap').textContent='Impossibile avviare l\'audio in questo browser.';$('play').textContent='Avvia audio'}refresh()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden && S.audio)stopSimulatorAudio()});
+window.addEventListener('pagehide',()=>{if(S.audio)stopSimulatorAudio()});
+window.addEventListener('message',e=>{
+  if(e.source!==window.parent || e.origin!==window.location.origin)return;
+  const msg=e.data;
+  if(!msg || msg.type!==SIM_MSG_TYPE.COMMAND)return;
+  if(msg.command===SIM_COMMAND.PAUSE_AUDIO){stopSimulatorAudio();return}
+  if(msg.command===SIM_COMMAND.SET_MODE && msg.mode){
+    try{history.replaceState(null,'','#'+msg.mode)}catch(_){}
+    setMode(msg.mode);
+  }
+});
+function mapDrag(cv,fn){let down=false;const h=e=>{const r=cv.getBoundingClientRect();fn((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)};
+  cv.addEventListener('pointerdown',e=>{down=true;cv.setPointerCapture(e.pointerId);h(e)});cv.addEventListener('pointermove',e=>down&&h(e));cv.addEventListener('pointerup',()=>down=false)}
+let yaw0=null;mapDrag($('map'),(u)=>{if(yaw0===null)yaw0={u,y:S.yaw};S.yaw=Math.round(((yaw0.y+(u-yaw0.u)*360+540)%360)-180);$('yaw').value=S.yaw;refresh()});
+$('map').addEventListener('pointerup',()=>yaw0=null);
+mapDrag($('map2'),(u,v)=>{S.az=Math.round(u*360-180);S.el=Math.max(-30,Math.min(90,Math.round((.5-v)*180)));$('az').value=S.az;$('el').value=S.el;refresh()});
+$('plist').innerHTML=projectors.map(p=>`<div><b>P${p.p}</b><span>schermi ${p.pair.join(' + ')}${p.pair.length<2?' + lato aperto':''}</span><span>distanza ${p.throw.toFixed(1)} m</span></div>`).join('');
+$('rings').innerHTML=[['Basso',7],['Medio',8],['Alto',8],['Zenit',1]].map(([n,c])=>`<span style="flex:${c+.5}">${n}</span>`).join('');
+
+/* ---------- Camera views and dragging ---------- */
+function setView(v){S.view=v;
+  document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+  if(v==='orbit'){controls.minDistance=1;controls.maxDistance=24;controls.enableZoom=true;controls.enablePan=true;camera.fov=50;camera.position.set(6,9.5,9);controls.target.set(0,1.4,0)}
+  if(v==='plan'){controls.minDistance=1;controls.maxDistance=24;controls.enableZoom=true;controls.enablePan=true;camera.fov=50;camera.position.set(0,15.5,.01);controls.target.set(0,0,0)}
+  if(v==='seat'){camera.fov=75;const e=V(S.L.x,EAR,S.L.z);controls.target.copy(e).add(V(0,0,-.01));camera.position.copy(e);controls.minDistance=controls.maxDistance=.01;controls.enableZoom=false;controls.enablePan=false}
+  camera.updateProjectionMatrix();controls.update();
+}
+const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let drag=null;
+function hit(e){const r=renderer.domElement.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,camera)}
+const onPlane=y=>{const p=V();return ray.ray.intersectPlane(new THREE.Plane(V(0,1,0),-y),p)?p:null};
+const clampRoom=p=>{p.x=Math.max(-ROOM.w/2+.3,Math.min(ROOM.w/2-.3,p.x));p.z=Math.max(-ROOM.d/2+.3,Math.min(ROOM.d/2-.3,p.z));return p};
+renderer.domElement.addEventListener('pointerdown',e=>{hit(e);const cand=[];
+  if(S.mode==='ambisonics')cand.push(['a',aOrb]);if(S.mode==='wfs'&&S.wtype==='point')cand.push(['w',wOrb]);if(S.mode!=='projection'&&S.view!=='seat')cand.push(['l',hitL]);
+  for(const [k,o] of cand){hitL.material.visible=true;const h=ray.intersectObject(o,false).length;hitL.material.visible=false;if(h){drag=k;controls.enabled=false;renderer.domElement.setPointerCapture(e.pointerId);break}}});
+renderer.domElement.addEventListener('pointermove',e=>{if(!drag)return;hit(e);
+  if(drag==='a'){const p=V();const ear=V(S.L.x,EAR,S.L.z);if(ray.ray.intersectSphere(new THREE.Sphere(ear,2.2),p)){const d=p.sub(ear).normalize();S.az=Math.round(thetaOf(d.x,d.z)/DEG);S.el=Math.max(-30,Math.round(Math.asin(d.y)/DEG));$('az').value=S.az;$('el').value=S.el}}
+  if(drag==='w'){const p=onPlane(BARY);if(p){clampRoom(p);S.wx=+p.x.toFixed(2);S.wz=+p.z.toFixed(2);$('wx').value=S.wx;$('wz').value=S.wz}}
+  if(drag==='l'){const p=onPlane(0);if(p){clampRoom(p);S.L.set(p.x,0,p.z)}}
+  refresh()});
+renderer.domElement.addEventListener('pointerup',()=>{drag=null;controls.enabled=true});
+
+/* ---------- State → scene ---------- */
+let wmode='point';
+function refresh(){
+  const m=S.mode;
+  $('yawo').textContent=S.yaw+'°';$('lightso').textContent=Math.round(S.lights*100)+'%';$('pcap').textContent=PCAP[S.pmode];
+  $('azo').textContent=S.az+'°';$('elo').textContent=S.el+'°';$('afo').textContent=S.af+' Hz';$('wfo').textContent=S.wf+' Hz';$('volo').textContent=Math.round(S.vol*100)+'%';$('sopo').textContent=Math.round(S.sop*100)+'%';
+  $('wxo').textContent=S.wx.toFixed(1)+' m';$('wzo').textContent=S.wz.toFixed(1)+' m';$('wao').textContent=S.wa+'°';
+  const lt=.08+.92*S.lights;hemi.intensity=2*lt;sun.intensity=1.6*lt;ambL.intensity=.1+.3*lt;
+  unlit.forEach(mm=>{if(!mm.userData.c0)mm.userData.c0=mm.color.clone();mm.color.copy(mm.userData.c0).multiplyScalar(.15+.85*S.lights)});
+  screens.forEach(s=>{const u=s.mesh.material.uniforms;u.mode.value=S.pmode;u.yaw.value=S.yaw*DEG;u.on.value=S.projOn?1:0;u.lights.value=S.lights;u.alpha.value=S.sop;s.mesh.visible=S.sop>0;s.mesh.material.depthWrite=S.sop>.99;
+    u.srcOn.value=m==='ambisonics'?1:0;u.srcDir.value.copy(srcDir())});
+  beamGroup.visible=m==='projection'&&S.beams&&S.projOn;
+  decode();const amb=m==='ambisonics';
+  spk.forEach(k=>{k.halo.visible=amb;k.halo.material.color.set(k.g>=0?0xff6b5b:0x5b8cff);k.halo.scale.setScalar(.15+Math.abs(k.g)*1.5)});
+  const ear=V(S.L.x,EAR,S.L.z),op=ear.clone().add(srcDir().multiplyScalar(2.2));aOrb.position.copy(op);aOrb.visible=aLine.visible=amb;aLine.geometry.setFromPoints([ear,op]);aLbl.pos=op.clone().add(V(0,.25,0));
+  $('bars').innerHTML=[0,1,2,3].map(r=>spkOrder.filter(i=>spk[i].ring===r).map(i=>`<i class="${spk[i].g<0?'n':''}" style="height:${Math.min(100,Math.abs(spk[i].g)*170)}%"></i>`).join('')).join('<i class="gap"></i>');
+  const w=m==='wfs';wmode=wfsDrive();
+  wOrb.visible=wStem.visible=w&&S.wtype==='point';wArrow.visible=w&&S.wtype==='plane';
+  wOrb.position.set(S.wx,BARY,S.wz);wStem.geometry.setFromPoints([V(S.wx,BARY,S.wz),V(S.wx,0,S.wz)]);wLbl.pos=w&&S.wtype==='point'?V(S.wx,BARY+.35,S.wz):null;
+  const pd=V(Math.sin(S.wa*DEG),0,-Math.cos(S.wa*DEG));wArrow.position.copy(pd.clone().multiplyScalar(4.2)).setY(BARY);wArrow.setDirection(pd.clone().negate());
+  wLbl.el.textContent=wmode==='focused'?'Sorgente focalizzata (in sala)':'Sorgente virtuale';
+  ['wx','wz'].forEach(id=>$(id).closest('.row').hidden=S.wtype!=='point');$('wa').closest('.row').hidden=S.wtype!=='plane';
+  $('wcap').textContent=S.wtype==='plane'?'La stessa direzione in tutta la sala, come una sorgente lontana.':wmode==='focused'?'All\'interno dell\'anello l\'array focalizza il suono sul punto sorgente.':'Trascina la sfera ciano. All\'interno dell\'anello diventa una sorgente focalizzata.';
+  const act=drivers.filter(q=>q.g>1e-6).length,dist=V(S.wx,0,S.wz).distanceTo(S.L);
+  $('wstats').innerHTML=`<div><span>Driver attivi</span><b>${act} su 128</b></div><div><span>Passo driver</span><b>${(spacing*100).toFixed(1)} cm</b></div><div><span>Limite di aliasing</span><b>${(C/(2*spacing)/1000).toFixed(1)} kHz</b></div>`+(S.wtype==='point'?`<div><span>Distanza sorgente–ascoltatore</span><b>${dist.toFixed(1)} m</b></div>`:'');
+  if(amb&&S.afield){field.visible=true;field.position.y=EAR;fillField(spk.map(k=>({p:k.pos,g:k.g*k.R,tau:(Rmax-k.R)/C})),1,S.af);field.material.uniforms.cPos.value.set(0xff6b5b);field.material.uniforms.cNeg.value.set(0x3050c8)}
+  else if(w&&S.wfield){field.visible=true;field.position.y=BARY;fillField(drivers,.5,S.wf);field.material.uniforms.cPos.value.set(0x38bdf8);field.material.uniforms.cNeg.value.set(0x2a3d8f)}
+  else field.visible=false;
+  listener.position.copy(S.L);listener.visible=S.view!=='seat';
+  lLbl.pos=V(S.L.x,1.75,S.L.z);
+  if(S.view==='seat'){const e=V(S.L.x,EAR,S.L.z);const off=camera.position.clone().sub(controls.target);controls.target.copy(e);camera.position.copy(e).add(off)}
+  drawMap($('map'),false);drawMap($('map2'),true);
+  if(A.ac)A.master.gain.setTargetAtTime(S.vol,A.ac.currentTime,.05);
+}
+
+/* ---------- Loop ---------- */
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function resize(){const r=stage.getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/Math.max(1,r.height);camera.updateProjectionMatrix()}
+const ro=new ResizeObserver(resize);ro.observe(stage);
+const tmp=V(),col=new THREE.Color();let last=performance.now(),tt=0;
+function loop(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;if(!reduce)tt+=dt;
+  if(S.orbit&&S.mode==='ambisonics'){S.az=Math.round(((S.az+dt*40+540)%360)-180);S.el=Math.round(20+18*Math.sin(tt*.7));$('az').value=S.az;$('el').value=S.el;refresh()}
+  field.material.uniforms.t.value=tt;
+  if(S.mode==='wfs'){drivers.forEach((q,i)=>{const v=q.g>1e-6?Math.min(1,q.g*40)*(.5+.5*Math.cos(TAU*tt*.8-TAU*S.wf*q.tau)):0;col.setRGB(.03+.05*v,.04+.6*v,.04+.5*v);dMesh.setColorAt(i,col)});dMesh.instanceColor.needsUpdate=true}
+  else{for(let i=0;i<drivers.length;i++)dMesh.setColorAt(i,col.setRGB(.02,.02,.02));dMesh.instanceColor.needsUpdate=true}
+  // dollhouse: hide the room walls that stand between the camera and the octagon
+  walls.forEach(w=>{w.o.visible=S.view==='seat'||camera.position.clone().sub(w.c).dot(w.n)<0});
+  controls.update();updateAudio();renderer.render(scene,camera);
+  const r=renderer.domElement.getBoundingClientRect();
+  labels.forEach(L=>{const show=L.pos&&L.modes.includes(S.mode);if(!show){L.el.style.display='none';return}tmp.copy(L.pos).project(camera);
+    if(tmp.z>1||Math.abs(tmp.x)>1.1||Math.abs(tmp.y)>1.1){L.el.style.display='none';return}
+    L.el.style.display='';L.el.style.transform=`translate(${(tmp.x*.5+.5)*r.width}px,${(-tmp.y*.5+.5)*r.height}px) translate(-50%,-50%)`});
+  requestAnimationFrame(loop);
+}
+setMode(location.hash.slice(1));resize();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

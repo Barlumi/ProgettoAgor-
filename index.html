@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="styles.css?v=23">
+  <link rel="stylesheet" href="styles.css?v=24">
 </head>
 <body class="site-body" data-theme="easy">
 
@@ -30,6 +30,7 @@
       <!-- Tutte le Voci del Menu allineate a destra (Desktop) -->
       <nav class="nav-side nav-right" id="navDesktopMenu">
         <button type="button" class="nav-link" id="navBtnLab">Laboratorio Virtuale</button>
+        <button type="button" class="nav-link" id="navBtnSimulatore">Simulatore</button>
         <button type="button" class="nav-link" id="navBtnTimeline">Timeline</button>
         <button type="button" class="nav-link" id="navBtnGallery">Gallery</button>
         <button type="button" class="nav-link" id="navBtnPartnership">Partner</button>
@@ -163,6 +164,7 @@
         <li><a href="#fase-3">Fase 3: Armoniche Sferiche e Mappe 3D</a></li>
         <li><a href="#fase-4">Fase 4: Realtà Virtuale 6DoF</a></li>
         <li><a href="#fase-5">Fase 5: Restituzione Immersiva (Tresigallo)</a></li>
+        <li><a href="#simulatore">Simulatore 3D della Sala Immersiva (Tresigallo)</a></li>
         <li><a href="#timeline">Timeline di Progetto</a></li>
         <li><a href="#gallery">Gallery del Progetto</a></li>
         <li><a href="#partner">Partnership e Ruoli</a></li>
@@ -392,7 +394,7 @@
                   <polyline points="12 12 12 21"></polyline>
                   <polyline points="12 12 4 7.5"></polyline>
                 </svg>
-                <span>Esplora modello 3D</span>
+                <span>Simulatore Sala 3D</span>
               </button>
 
               <button type="button" class="portal-media-action-btn" id="btnPhaseMakingOf" style="display: none;">
@@ -473,20 +475,20 @@
   </div>
 
   <!-- ================================================================= -->
-  <!-- MODALE MODELLO 3D SALA IMMERSIVA TRESIGALLO (FASE 5)              -->
+  <!-- MODALE SIMULATORE 3D SALA IMMERSIVA TRESIGALLO (FASE 5)           -->
   <!-- ================================================================= -->
-  <div class="room3d-modal" id="room3dModal" role="dialog" aria-modal="true" aria-label="Modello 3D della Sala Immersiva di Tresigallo" aria-hidden="true" style="display: none;">
+  <div class="room3d-modal" id="room3dModal" role="dialog" aria-modal="true" aria-label="Simulatore 3D della Sala Immersiva di Tresigallo" aria-hidden="true" style="display: none;">
     <div class="room3d-backdrop" id="room3dBackdrop"></div>
 
     <div class="room3d-container" id="room3dContainer">
       <div class="room3d-header">
         <div class="room3d-title-group">
-          <h2 class="room3d-title" id="room3dTitle">Sala Immersiva WFS — Tresigallo</h2>
+          <h2 class="room3d-title" id="room3dTitle">Simulatore Sala Immersiva — Tresigallo</h2>
         </div>
 
         <div class="room3d-header-actions">
-          <a class="room3d-external-link" id="room3dExternalLink" href="https://e-muse.it/tresigallo" target="_blank" rel="noopener noreferrer">Apri su e-muse.it ↗</a>
-          <button type="button" class="btn-room3d-close" id="btnRoom3dClose" title="Chiudi (Esc)" aria-label="Chiudi modello 3D">
+          <a class="room3d-external-link" id="room3dExternalLink" href="sim/index.html" target="_blank" rel="noopener noreferrer">Apri a schermo intero ↗</a>
+          <button type="button" class="btn-room3d-close" id="btnRoom3dClose" title="Chiudi (Esc)" aria-label="Chiudi simulatore 3D">
             <svg class="lightbox-icon-close" viewBox="0 0 24 24" aria-hidden="true">
               <line x1="4" y1="4" x2="20" y2="20" />
               <line x1="20" y1="4" x2="4" y2="20" />
@@ -495,7 +497,7 @@
         </div>
       </div>
 
-      <div class="room3d-stage">
+      <div class="room3d-stage" id="room3dStage">
         <div class="room3d-loading" id="room3dLoading" aria-live="polite">
           <div class="room3d-loading-card">
             <div class="room3d-loading-header">
@@ -505,10 +507,9 @@
             <div class="room3d-progress-track" id="room3dProgressBar" role="progressbar" aria-label="Avanzamento caricamento modello 3D" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
               <div class="room3d-progress-fill" id="room3dProgressFill"></div>
             </div>
-            <p class="room3d-loading-hint" id="room3dProgressHint">Sala di Tresigallo (e-muse.it)</p>
+            <p class="room3d-loading-hint" id="room3dProgressHint">Sala Immersiva AGORÀ · Tresigallo</p>
           </div>
         </div>
-        <iframe id="room3dIframe" class="room3d-iframe" src="about:blank" title="Modello 3D della Sala Immersiva di Tresigallo" allow="fullscreen; xr-spatial-tracking; accelerometer; gyroscope" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
       </div>
     </div>
   </div>
@@ -534,6 +535,7 @@
 
       <nav class="mobile-nav-list" aria-label="Menu Mobile">
         <button type="button" class="mobile-nav-link" data-section="laboratorio" id="mobileNavLab">Laboratorio</button>
+        <button type="button" class="mobile-nav-link" data-section="simulatore" id="mobileNavSimulatore">Simulatore 3D</button>
         <button type="button" class="mobile-nav-link" data-section="timeline" id="mobileNavTimeline">Timeline</button>
         <button type="button" class="mobile-nav-link" data-section="gallery" id="mobileNavGallery">Gallery</button>
         <button type="button" class="mobile-nav-link" data-section="partnership" id="mobileNavPartnership">Partner</button>
@@ -625,6 +627,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=40"></script>
+  <script src="app.js?v=41"></script>
 </body>
 </html>

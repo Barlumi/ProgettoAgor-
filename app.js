@@ -181,6 +181,9 @@
 
   const ROUTE_SLUG = Object.freeze({
     PHASE_PREFIX: 'fase-',
+    SIMULATOR: 'simulatore',
+    SIMULATOR_AMBISONICS: 'simulatore-ambisonics',
+    SIMULATOR_WFS: 'simulatore-wfs',
     TIMELINE: 'timeline',
     GALLERY: 'gallery',
     PARTNER: 'partner',
@@ -191,7 +194,66 @@
   const ROUTE_TYPE = Object.freeze({
     HOME: 'home',
     PHASE: 'phase',
-    SECTION: 'section'
+    SECTION: 'section',
+    SIMULATOR: 'simulator'
+  });
+
+  const SIMULATOR_MODE = Object.freeze({
+    PROJECTION: 'projection',
+    AMBISONICS: 'ambisonics',
+    WFS: 'wfs'
+  });
+
+  const SIMULATOR_CONFIG = Object.freeze({
+    EMBED_BASE_URL: 'sim/index.html?embed=1',
+    STANDALONE_BASE_URL: 'sim/index.html',
+    TITLE: 'Simulatore Sala Immersiva — AGORÀ Tresigallo',
+    DOCUMENT_TITLE: 'Simulatore Sala Immersiva — AGORÀ',
+    EXTERNAL_LABEL: 'Apri a schermo intero ↗',
+    FALLBACK_READY_MS: 9000
+  });
+
+  const SIM_MSG_TYPE = Object.freeze({
+    STATUS: 'agora-sim-status',
+    MODE: 'agora-sim-mode',
+    AUDIO: 'agora-sim-audio',
+    COMMAND: 'agora-sim-command'
+  });
+
+  const SIM_STATUS = Object.freeze({
+    LOADING: 'loading',
+    READY: 'ready',
+    DEGRADED: 'degraded'
+  });
+
+  const SIM_STAGE = Object.freeze({
+    DOWNLOADING: 'downloading',
+    BUILDING: 'building'
+  });
+
+  const SIM_COMMAND = Object.freeze({
+    PAUSE_AUDIO: 'pause-audio',
+    SET_MODE: 'set-mode'
+  });
+
+  const ROOM_3D_SOURCE_KIND = Object.freeze({
+    LOCAL_SIMULATOR: 'local_simulator',
+    EXTERNAL: 'external'
+  });
+
+  const SIMULATOR_MODE_TO_SLUG = Object.freeze({
+    [SIMULATOR_MODE.PROJECTION]: ROUTE_SLUG.SIMULATOR,
+    [SIMULATOR_MODE.AMBISONICS]: ROUTE_SLUG.SIMULATOR_AMBISONICS,
+    [SIMULATOR_MODE.WFS]: ROUTE_SLUG.SIMULATOR_WFS
+  });
+
+  const SLUG_TO_SIMULATOR_MODE = Object.freeze({
+    simulatore: SIMULATOR_MODE.PROJECTION,
+    sim: SIMULATOR_MODE.PROJECTION,
+    'simulatore-proiezione': SIMULATOR_MODE.PROJECTION,
+    'simulatore-projection': SIMULATOR_MODE.PROJECTION,
+    'simulatore-ambisonics': SIMULATOR_MODE.AMBISONICS,
+    'simulatore-wfs': SIMULATOR_MODE.WFS
   });
 
   const URL_SYNC_MODE = Object.freeze({
@@ -705,16 +767,24 @@
       ],
       image: 'assets/gallery/tresigallo_wfs_room.webp',
       imageCaption: 'Sala immersiva AGORÀ a Tresigallo (Urban Center "Sogni"): struttura ottagonale da 6 m con array WFS a 128 canali, 24 diffusori Ambisonics e proiezione 360° a 4 proiettori 4K.',
-      model3dUrl: 'https://e-muse.it/tresigallo',
-      model3dTitle: 'Sala Immersiva WFS — Tresigallo',
+      simulatorMode: SIMULATOR_MODE.PROJECTION,
+      model3dTitle: SIMULATOR_CONFIG.TITLE,
       specs: [
         { label: 'Struttura', value: 'Ottagono 6 × 3,8 m · Bosch Rexroth (160 kg)' },
         { label: 'Audio WFS', value: 'Array 128 canali · Amplificatori ZOTech' },
         { label: 'Ambisonics', value: '24 diffusori (3 anelli × 8) + zenith' },
         { label: 'Video & Software', value: '4× Optoma 4K400STx · Mac Studio, OpenCV, mpv' }
       ],
-      specsLinkUrl: 'https://adrianofarina.it/projects/2026/09/tresigallo/',
-      specsLinkLabel: 'Documentazione tecnica completa (adrianofarina.it) ↗',
+      specsLinks: [
+        {
+          url: 'https://adrianofarina.it/projects/2026/09/tresigallo/',
+          label: 'Documentazione tecnica completa (adrianofarina.it) ↗'
+        },
+        {
+          url: 'https://e-muse.it/tresigallo',
+          label: 'Modello 3D / AR su e-muse.it ↗'
+        }
+      ],
       mediaStripTag: 'Dietro le quinte · Tresigallo',
       mediaActionLabel: 'Foto & Video',
       mediaLightboxTag: 'Sala Immersiva · Tresigallo',
@@ -1671,7 +1741,14 @@
     VIDEO: 'Video Sperimentale'
   });
 
-  const ROOM_3D_BLANK_URL = 'about:blank';
+  const ROOM_3D_IFRAME_CONFIG = Object.freeze({
+    ID: 'room3dIframe',
+    STAGE_ID: 'room3dStage',
+    CLASS_NAME: 'room3d-iframe',
+    ALLOW: 'fullscreen; xr-spatial-tracking; accelerometer; gyroscope',
+    REFERRER_POLICY: 'no-referrer-when-downgrade',
+    DEFAULT_TITLE: 'Simulatore 3D della Sala Immersiva di Tresigallo'
+  });
 
   const ROOM_3D_PROGRESS_CONFIG = Object.freeze({
     START_PERCENT: 6,
@@ -1687,10 +1764,11 @@
   const ROOM_3D_LOAD_STAGE = Object.freeze({
     CONNECTING: 'Caricamento modello 3D…',
     LOADING_SCENE: 'Caricamento modello 3D…',
+    BUILDING_MODEL: 'Costruzione modello 3D…',
     INITIALIZING: 'Preparazione vista 3D…',
     READY: 'Modello 3D pronto',
-    DEFAULT_HINT: 'Sala di Tresigallo (e-muse.it)',
-    SLOW_HINT: 'Caricamento lento — puoi aprire su e-muse.it ↗',
+    DEFAULT_HINT: 'Sala Immersiva AGORÀ · Tresigallo',
+    SLOW_HINT: 'Caricamento lento — puoi aprire a schermo intero ↗',
     ERROR: 'Impossibile caricare l\'anteprima integrata.'
   });
 
@@ -1874,6 +1952,8 @@
     currentLightboxIndex: 0,
     activeMapCityId: CAMPAIGN_CITIES[0].id,
     room3dOpen: false,
+    room3dSourceKind: ROOM_3D_SOURCE_KIND.LOCAL_SIMULATOR,
+    room3dSimMode: SIMULATOR_MODE.PROJECTION,
     portalOpen: false,
     audioMuted: false,
     audioUnlockedOnce: false,
@@ -2471,9 +2551,9 @@
   }
 
   function scheduleInitialHomeEmergence(delayMs) {
-    if (state.initialIntroStarted || state.initialIntroCompleted || state.portalOpen) return;
+    if (state.initialIntroStarted || state.initialIntroCompleted || state.portalOpen || state.room3dOpen) return;
     setTimeout(function () {
-      if (!state.initialIntroStarted && !state.initialIntroCompleted && !state.portalOpen) {
+      if (!state.initialIntroStarted && !state.initialIntroCompleted && !state.portalOpen && !state.room3dOpen) {
         triggerInitialEmergenceIntro();
       }
     }, typeof delayMs === 'number' ? delayMs : 120);
@@ -2506,7 +2586,7 @@
 
   // Mostra la schermata introduttiva al primo caricamento finché l'utente non sceglie
   function showAudioPromptOnLoad() {
-    if (state.audioPromptDismissed) return;
+    if (state.audioPromptDismissed || state.room3dOpen) return;
 
     const overlay = document.getElementById(AUDIO_PROMPT_CONFIG.OVERLAY_ID);
     if (!overlay) return;
@@ -2525,6 +2605,9 @@
   // Riapre la schermata introduttiva e guida tramite l'icona Info (senza alterare l'audio finché l'utente non sceglie)
   function reopenIntroOverlay(triggerEl) {
     closeMobileNavDrawer();
+    if (state.room3dOpen) {
+      closeRoom3dModal(URL_SYNC_MODE.PUSH);
+    }
     lastIntroTriggerEl = triggerEl || null;
 
     const overlay = document.getElementById(AUDIO_PROMPT_CONFIG.OVERLAY_ID);
@@ -2737,6 +2820,10 @@
     if (tabHideSuspendTimerId) {
       clearTimeout(tabHideSuspendTimerId);
       tabHideSuspendTimerId = null;
+    }
+
+    if (state.room3dOpen && state.room3dSourceKind === ROOM_3D_SOURCE_KIND.LOCAL_SIMULATOR) {
+      sendSimulatorCommand(SIM_COMMAND.PAUSE_AUDIO);
     }
 
     if (reason === PAGE_BG_REASON.HIDDEN || reason === PAGE_BG_REASON.PAGEHIDE) {
@@ -5333,6 +5420,11 @@
   // SINCRONIZZAZIONE URL HASH & CRONOLOGIA DEL BROWSER
   // -------------------------------------------------------------------------
   function buildHashForCurrentState() {
+    if (state.room3dOpen && state.room3dSourceKind === ROOM_3D_SOURCE_KIND.LOCAL_SIMULATOR) {
+      const simSlug = SIMULATOR_MODE_TO_SLUG[state.room3dSimMode] || ROUTE_SLUG.SIMULATOR;
+      return '#' + simSlug;
+    }
+
     if (!state.portalOpen) return '';
 
     if (state.activeSection === SECTION_KEY.LABORATORIO) {
@@ -5344,6 +5436,11 @@
   }
 
   function updateDocumentTitle() {
+    if (state.room3dOpen) {
+      document.title = SIMULATOR_CONFIG.DOCUMENT_TITLE;
+      return;
+    }
+
     if (!state.portalOpen) {
       document.title = BASE_DOCUMENT_TITLE;
       return;
@@ -5393,6 +5490,11 @@
       return { type: ROUTE_TYPE.HOME };
     }
 
+    const simMode = SLUG_TO_SIMULATOR_MODE[normalized];
+    if (simMode) {
+      return { type: ROUTE_TYPE.SIMULATOR, simMode: simMode };
+    }
+
     const phaseMatch = normalized.match(/^(?:fase|phase|lab|laboratorio)(?:[-_]?(\d+))?$/);
     if (phaseMatch) {
       const parsedNum = phaseMatch[1] ? parseInt(phaseMatch[1], 10) : 1;
@@ -5415,7 +5517,7 @@
     }
 
     if (state.room3dOpen) {
-      closeRoom3dModal();
+      closeRoom3dModal(URL_SYNC_MODE.NONE);
     }
 
     const drawer = document.getElementById('mobileNavDrawer');
@@ -5427,7 +5529,30 @@
   function applyRouteFromLocation(syncMode) {
     const route = parseRouteFromHash(window.location.hash);
 
+    if (route.type === ROUTE_TYPE.SIMULATOR) {
+      if (state.room3dOpen && state.room3dSourceKind === ROOM_3D_SOURCE_KIND.LOCAL_SIMULATOR) {
+        state.room3dSimMode = route.simMode;
+        sendSimulatorCommand(SIM_COMMAND.SET_MODE, { mode: route.simMode });
+        updateSimulatorExternalLink(route.simMode);
+        syncUrlToCurrentState(syncMode);
+        return;
+      }
+
+      const drawer = document.getElementById('mobileNavDrawer');
+      if (drawer && drawer.classList.contains('open')) {
+        closeMobileNavDrawer();
+      }
+
+      if (state.galleryLightboxOpen) {
+        closeGalleryLightbox();
+      }
+
+      openRoomSimulatorModal(route.simMode, syncMode);
+      return;
+    }
+
     if (route.type === ROUTE_TYPE.HOME) {
+      closeTransientOverlaysForRouteChange();
       if (state.portalOpen) {
         closeCircularPortal(URL_SYNC_MODE.NONE);
       }
@@ -5436,6 +5561,8 @@
     }
 
     if (route.type === ROUTE_TYPE.PHASE) {
+      closeTransientOverlaysForRouteChange();
+
       const isSamePhase = state.portalOpen &&
         state.activeSection === SECTION_KEY.LABORATORIO &&
         state.currentPhaseIndex === route.phaseIndex;
@@ -5444,8 +5571,6 @@
         syncUrlToCurrentState(syncMode);
         return;
       }
-
-      closeTransientOverlaysForRouteChange();
 
       if (state.portalOpen && state.activeSection === SECTION_KEY.LABORATORIO) {
         renderPortalLabPhase(route.phaseIndex, PHASE_TRANSITION.FADE, syncMode);
@@ -5457,13 +5582,14 @@
     }
 
     if (route.type === ROUTE_TYPE.SECTION) {
+      closeTransientOverlaysForRouteChange();
+
       const isSameSection = state.portalOpen && state.activeSection === route.sectionKey;
       if (isSameSection) {
         syncUrlToCurrentState(syncMode);
         return;
       }
 
-      closeTransientOverlaysForRouteChange();
       openCircularPortal(route.sectionKey, null, null, syncMode);
     }
   }
@@ -5586,7 +5712,7 @@
       closeGalleryLightbox();
     }
     if (state.room3dOpen) {
-      closeRoom3dModal();
+      closeRoom3dModal(URL_SYNC_MODE.NONE);
     }
     stopEssDemoPlayback();
     stopSoundscapeExcerpt();
@@ -5856,7 +5982,8 @@
 
       const btnRoom3D = document.getElementById('btnPhaseRoom3D');
       if (btnRoom3D) {
-        btnRoom3D.style.display = phaseData.model3dUrl ? 'inline-flex' : 'none';
+        const hasRoom3d = Boolean(phaseData.simulatorMode || phaseData.model3dUrl);
+        btnRoom3D.style.display = hasRoom3d ? 'inline-flex' : 'none';
       }
 
       const btnMakingOf = document.getElementById('btnPhaseMakingOf');
@@ -6147,21 +6274,22 @@
   }
 
   const PHASE_SPECS_LINK = Object.freeze({
-    ID: 'phaseSpecsLink',
+    ID: 'phaseSpecsLinksWrap',
+    WRAP_CLASS: 'phase-specs-links',
     CLASS_NAME: 'phase-specs-link',
     TARGET: '_blank',
     REL: 'noopener noreferrer'
   });
 
-  // Aggiorna la scheda delle specifiche tecniche creando il link solo quando presente
+  // Aggiorna la scheda delle specifiche tecniche creando i link solo quando presenti
   function syncPhaseSpecsCard(phaseData) {
     const card = document.getElementById('phaseSpecsCard');
     const grid = document.getElementById('phaseSpecsGrid');
-    const existingLink = document.getElementById(PHASE_SPECS_LINK.ID);
+    const existingLinksWrap = document.getElementById(PHASE_SPECS_LINK.ID);
     const bodyElem = document.getElementById('portalBodyText');
 
-    if (existingLink) {
-      existingLink.remove();
+    if (existingLinksWrap) {
+      existingLinksWrap.remove();
     }
 
     const hasSpecs = Boolean(phaseData && Array.isArray(phaseData.specs) && phaseData.specs.length > 0);
@@ -6194,16 +6322,29 @@
       grid.appendChild(item);
     });
 
-    if (!phaseData.specsLinkUrl) return;
+    const resolvedLinks = Array.isArray(phaseData.specsLinks) && phaseData.specsLinks.length > 0
+      ? phaseData.specsLinks
+      : (phaseData.specsLinkUrl ? [{ url: phaseData.specsLinkUrl, label: phaseData.specsLinkLabel || phaseData.specsLinkUrl }] : []);
 
-    const link = document.createElement('a');
-    link.id = PHASE_SPECS_LINK.ID;
-    link.className = PHASE_SPECS_LINK.CLASS_NAME;
-    link.href = phaseData.specsLinkUrl;
-    link.target = PHASE_SPECS_LINK.TARGET;
-    link.rel = PHASE_SPECS_LINK.REL;
-    link.textContent = phaseData.specsLinkLabel || phaseData.specsLinkUrl;
-    card.appendChild(link);
+    if (resolvedLinks.length === 0) return;
+
+    const linksWrap = document.createElement('div');
+    linksWrap.id = PHASE_SPECS_LINK.ID;
+    linksWrap.className = PHASE_SPECS_LINK.WRAP_CLASS;
+
+    resolvedLinks.forEach(function (entry) {
+      if (!entry || !entry.url) return;
+
+      const link = document.createElement('a');
+      link.className = PHASE_SPECS_LINK.CLASS_NAME;
+      link.href = entry.url;
+      link.target = PHASE_SPECS_LINK.TARGET;
+      link.rel = PHASE_SPECS_LINK.REL;
+      link.textContent = entry.label || entry.url;
+      linksWrap.appendChild(link);
+    });
+
+    card.appendChild(linksWrap);
   }
 
   function renderPortalSection(sectionKey) {
@@ -6789,8 +6930,12 @@
   }
 
   function updateHeaderActiveStates() {
+    const simOpen = state.room3dOpen && state.room3dSourceKind === ROOM_3D_SOURCE_KIND.LOCAL_SIMULATOR;
+    const simBtn = document.getElementById('navBtnSimulatore');
+    if (simBtn) simBtn.classList.toggle('active', simOpen);
+
     const labBtn = document.getElementById('navBtnLab');
-    const isLabActive = state.portalOpen && state.activeSection === 'laboratorio';
+    const isLabActive = !simOpen && state.portalOpen && state.activeSection === 'laboratorio';
     if (labBtn) labBtn.classList.toggle('active', isLabActive);
 
     const navMap = {
@@ -6803,9 +6948,12 @@
 
     Object.keys(navMap).forEach(function (key) {
       if (navMap[key]) {
-        navMap[key].classList.toggle('active', state.portalOpen && state.activeSection === key);
+        navMap[key].classList.toggle('active', !simOpen && state.portalOpen && state.activeSection === key);
       }
     });
+
+    const drawerSimBtn = document.getElementById('mobileNavSimulatore');
+    if (drawerSimBtn) drawerSimBtn.classList.toggle('active', simOpen);
 
     const drawerMap = {
       laboratorio: document.getElementById('mobileNavLab'),
@@ -6818,7 +6966,7 @@
 
     Object.keys(drawerMap).forEach(function (key) {
       if (drawerMap[key]) {
-        drawerMap[key].classList.toggle('active', state.portalOpen && state.activeSection === key);
+        drawerMap[key].classList.toggle('active', !simOpen && state.portalOpen && state.activeSection === key);
       }
     });
   }
@@ -7152,11 +7300,12 @@
   }
 
   // -------------------------------------------------------------------------
-  // MODALE MODELLO 3D SALA IMMERSIVA TRESIGALLO
+  // MODALE SIMULATORE 3D SALA IMMERSIVA TRESIGALLO (FASE 5 & NAVIGAZIONE)
   // -------------------------------------------------------------------------
   const room3dLoadState = {
     rafId: null,
     hideTimerId: null,
+    fallbackTimerId: null,
     startTimeMs: 0,
     currentPercent: 0
   };
@@ -7170,6 +7319,89 @@
     if (room3dLoadState.hideTimerId !== null) {
       clearTimeout(room3dLoadState.hideTimerId);
       room3dLoadState.hideTimerId = null;
+    }
+
+    if (room3dLoadState.fallbackTimerId !== null) {
+      clearTimeout(room3dLoadState.fallbackTimerId);
+      room3dLoadState.fallbackTimerId = null;
+    }
+  }
+
+  function resolveSimulatorMode(rawMode) {
+    if (rawMode === SIMULATOR_MODE.AMBISONICS || rawMode === SIMULATOR_MODE.WFS) {
+      return rawMode;
+    }
+    return SIMULATOR_MODE.PROJECTION;
+  }
+
+  function buildSimulatorEmbedUrl(mode) {
+    return `${SIMULATOR_CONFIG.EMBED_BASE_URL}#${resolveSimulatorMode(mode)}`;
+  }
+
+  function buildSimulatorStandaloneUrl(mode) {
+    return `${SIMULATOR_CONFIG.STANDALONE_BASE_URL}#${resolveSimulatorMode(mode)}`;
+  }
+
+  function updateSimulatorExternalLink(mode) {
+    const extLink = document.getElementById('room3dExternalLink');
+    if (!extLink || state.room3dSourceKind !== ROOM_3D_SOURCE_KIND.LOCAL_SIMULATOR) return;
+    extLink.href = buildSimulatorStandaloneUrl(mode);
+  }
+
+  function sendSimulatorCommand(command, extraPayload) {
+    const iframe = document.getElementById('room3dIframe');
+    if (!iframe || !iframe.contentWindow) return;
+
+    const targetOrigin = window.location.origin;
+    if (!targetOrigin || !targetOrigin.startsWith('http')) return;
+
+    const payload = Object.assign({ type: SIM_MSG_TYPE.COMMAND, command: command }, extraPayload || {});
+    try {
+      iframe.contentWindow.postMessage(payload, targetOrigin);
+    } catch (_) {}
+  }
+
+  function handleSimulatorMessage(event) {
+    if (!state.room3dOpen || state.room3dSourceKind !== ROOM_3D_SOURCE_KIND.LOCAL_SIMULATOR) return;
+
+    const iframe = document.getElementById('room3dIframe');
+    if (!iframe || event.source !== iframe.contentWindow) return;
+    if (window.location.origin.startsWith('http') && event.origin !== window.location.origin) return;
+
+    const msg = event.data;
+    if (!msg || typeof msg.type !== 'string') return;
+
+    if (msg.type === SIM_MSG_TYPE.STATUS) {
+      if (msg.status === SIM_STATUS.LOADING && msg.stage === SIM_STAGE.BUILDING) {
+        setRoom3dProgressUi(
+          Math.max(room3dLoadState.currentPercent, ROOM_3D_PROGRESS_CONFIG.STAGE_INIT_THRESHOLD),
+          ROOM_3D_LOAD_STAGE.BUILDING_MODEL,
+          ROOM_3D_LOAD_STAGE.DEFAULT_HINT
+        );
+        return;
+      }
+
+      if (msg.status === SIM_STATUS.READY || msg.status === SIM_STATUS.DEGRADED) {
+        completeRoom3dProgress();
+      }
+      return;
+    }
+
+    if (msg.type === SIM_MSG_TYPE.MODE) {
+      const nextMode = resolveSimulatorMode(msg.mode);
+      if (nextMode === state.room3dSimMode) return;
+
+      state.room3dSimMode = nextMode;
+      updateSimulatorExternalLink(nextMode);
+      syncUrlToCurrentState(URL_SYNC_MODE.REPLACE);
+      return;
+    }
+
+    if (msg.type === SIM_MSG_TYPE.AUDIO && msg.playing) {
+      stopEssDemoPlayback();
+      stopSoundscapeExcerpt();
+      stopShExplorerAnimation();
+      silenceAllVoices(VOICE_ENVELOPE.SILENCE_FADE_SEC);
     }
   }
 
@@ -7223,7 +7455,7 @@
       ROOM_3D_LOAD_STAGE.DEFAULT_HINT
     );
 
-    // Avanzamento asintotico fluido finché l'iframe cross-origin completa il caricamento
+    // Avanzamento asintotico fluido finché il simulatore completa il caricamento
     function stepProgress(nowMs) {
       if (!state.room3dOpen) {
         room3dLoadState.rafId = null;
@@ -7288,8 +7520,82 @@
     );
   }
 
-  function openRoom3dModal(url, title) {
-    if (!url) return;
+  function openRoomSimulatorModal(simMode, urlSyncMode) {
+    const mode = resolveSimulatorMode(simMode);
+    openRoom3dModal({
+      url: buildSimulatorEmbedUrl(mode),
+      externalUrl: buildSimulatorStandaloneUrl(mode),
+      externalLabel: SIMULATOR_CONFIG.EXTERNAL_LABEL,
+      title: SIMULATOR_CONFIG.TITLE,
+      sourceKind: ROOM_3D_SOURCE_KIND.LOCAL_SIMULATOR,
+      simMode: mode,
+      urlSyncMode: urlSyncMode || URL_SYNC_MODE.PUSH
+    });
+  }
+
+  function unmountRoom3dIframe() {
+    const existing = document.getElementById(ROOM_3D_IFRAME_CONFIG.ID);
+    if (existing) {
+      existing.remove();
+    }
+  }
+
+  function mountRoom3dIframe(url, title) {
+    unmountRoom3dIframe();
+
+    const stage = document.getElementById(ROOM_3D_IFRAME_CONFIG.STAGE_ID);
+    if (!stage || !url) return;
+
+    const iframe = document.createElement('iframe');
+    iframe.id = ROOM_3D_IFRAME_CONFIG.ID;
+    iframe.className = ROOM_3D_IFRAME_CONFIG.CLASS_NAME;
+    iframe.title = title || ROOM_3D_IFRAME_CONFIG.DEFAULT_TITLE;
+    iframe.allow = ROOM_3D_IFRAME_CONFIG.ALLOW;
+    iframe.allowFullscreen = true;
+    iframe.referrerPolicy = ROOM_3D_IFRAME_CONFIG.REFERRER_POLICY;
+
+    iframe.addEventListener('load', function () {
+      if (!state.room3dOpen) return;
+
+      if (state.room3dSourceKind === ROOM_3D_SOURCE_KIND.LOCAL_SIMULATOR) {
+        // Attende il messaggio agora-sim-status con paracadute di sicurezza
+        if (room3dLoadState.fallbackTimerId !== null) {
+          clearTimeout(room3dLoadState.fallbackTimerId);
+        }
+        room3dLoadState.fallbackTimerId = setTimeout(function () {
+          room3dLoadState.fallbackTimerId = null;
+          if (state.room3dOpen) completeRoom3dProgress();
+        }, SIMULATOR_CONFIG.FALLBACK_READY_MS);
+        return;
+      }
+
+      completeRoom3dProgress();
+    });
+
+    iframe.addEventListener('error', function () {
+      if (!state.room3dOpen) return;
+      failRoom3dProgress();
+    });
+
+    // Imposta src prima dell'inserimento nel DOM per non generare voci aggiuntive nella cronologia
+    iframe.src = url;
+    stage.appendChild(iframe);
+  }
+
+  function openRoom3dModal(optionsOrUrl, legacyTitle) {
+    const config = typeof optionsOrUrl === 'string'
+      ? {
+          url: optionsOrUrl,
+          externalUrl: optionsOrUrl,
+          externalLabel: SIMULATOR_CONFIG.EXTERNAL_LABEL,
+          title: legacyTitle,
+          sourceKind: ROOM_3D_SOURCE_KIND.EXTERNAL,
+          simMode: SIMULATOR_MODE.PROJECTION,
+          urlSyncMode: URL_SYNC_MODE.NONE
+        }
+      : (optionsOrUrl || {});
+
+    if (!config.url) return;
 
     stopEssDemoPlayback();
     stopSoundscapeExcerpt();
@@ -7298,17 +7604,24 @@
 
     lastRoom3dTrigger = document.activeElement;
     state.room3dOpen = true;
+    state.room3dSourceKind = config.sourceKind || ROOM_3D_SOURCE_KIND.EXTERNAL;
+    state.room3dSimMode = resolveSimulatorMode(config.simMode);
+    state.introRippleAudioPlayed = true;
 
     const modal = document.getElementById('room3dModal');
     const titleEl = document.getElementById('room3dTitle');
     const extLink = document.getElementById('room3dExternalLink');
-    const iframe = document.getElementById('room3dIframe');
 
-    if (titleEl && title) titleEl.textContent = title;
-    if (extLink) extLink.href = url;
+    if (titleEl && config.title) titleEl.textContent = config.title;
+    if (extLink) {
+      extLink.href = config.externalUrl || config.url;
+      if (config.externalLabel) {
+        extLink.textContent = config.externalLabel;
+      }
+    }
 
     startRoom3dProgress();
-    if (iframe) iframe.src = url;
+    mountRoom3dIframe(config.url, config.title);
 
     if (modal) {
       modal.style.display = 'flex';
@@ -7317,19 +7630,28 @@
       modal.setAttribute('aria-hidden', 'false');
     }
 
+    updateHeaderActiveStates();
+    syncUrlToCurrentState(config.urlSyncMode || URL_SYNC_MODE.NONE);
+
     const closeBtn = document.getElementById('btnRoom3dClose');
     if (closeBtn) closeBtn.focus();
 
     playPhaseStepSound();
   }
 
-  function closeRoom3dModal() {
+  function closeRoom3dModal(urlSyncMode) {
     if (!state.room3dOpen) return;
+    const effectiveSyncMode = urlSyncMode || URL_SYNC_MODE.PUSH;
+    const wasLocalSimulator = state.room3dSourceKind === ROOM_3D_SOURCE_KIND.LOCAL_SIMULATOR;
+
+    if (wasLocalSimulator) {
+      sendSimulatorCommand(SIM_COMMAND.PAUSE_AUDIO);
+    }
+
     state.room3dOpen = false;
     stopRoom3dProgressTimers();
 
     const modal = document.getElementById('room3dModal');
-    const iframe = document.getElementById('room3dIframe');
 
     if (modal) {
       modal.classList.remove('active');
@@ -7341,10 +7663,12 @@
       }, 320);
     }
 
-    // Scarica il contesto WebGL remoto alla chiusura per liberare risorse
-    if (iframe) {
-      iframe.classList.remove('loaded');
-      iframe.src = ROOM_3D_BLANK_URL;
+    // Rimuove l'iframe dal DOM alla chiusura per liberare WebGL senza sporcare la cronologia
+    unmountRoom3dIframe();
+
+    updateHeaderActiveStates();
+    if (wasLocalSimulator) {
+      syncUrlToCurrentState(effectiveSyncMode);
     }
 
     if (lastRoom3dTrigger && typeof lastRoom3dTrigger.focus === 'function') {
@@ -7679,12 +8003,27 @@
     // Navigazione Header Centrale
     document.getElementById('navBtnLab').addEventListener('click', function () {
       ensureAudioUnlocked();
+      if (state.room3dOpen) {
+        closeRoom3dModal(URL_SYNC_MODE.NONE);
+      }
       if (state.portalOpen && state.activeSection === 'laboratorio') {
         closeCircularPortal();
       } else {
         openCircularPortal('laboratorio', state.currentPhaseIndex, { x: 540, y: 475 });
       }
     });
+
+    const navBtnSimulatore = document.getElementById('navBtnSimulatore');
+    if (navBtnSimulatore) {
+      navBtnSimulatore.addEventListener('click', function () {
+        ensureAudioUnlocked();
+        if (state.room3dOpen && state.room3dSourceKind === ROOM_3D_SOURCE_KIND.LOCAL_SIMULATOR) {
+          closeRoom3dModal();
+          return;
+        }
+        openRoomSimulatorModal(state.room3dSimMode, URL_SYNC_MODE.PUSH);
+      });
+    }
 
     const navButtons = [
       { id: 'navBtnTimeline', section: 'timeline', x: 1240, y: 690 },
@@ -7699,6 +8038,9 @@
       if (btn) {
         btn.addEventListener('click', function () {
           ensureAudioUnlocked();
+          if (state.room3dOpen) {
+            closeRoom3dModal(URL_SYNC_MODE.NONE);
+          }
           if (state.portalOpen && state.activeSection === item.section) {
             closeCircularPortal();
           } else {
@@ -7807,8 +8149,16 @@
       btnPhaseRoom3D.addEventListener('click', function () {
         ensureAudioUnlocked();
         const activePhase = LAB_PHASES[state.currentPhaseIndex];
-        if (!activePhase || !activePhase.model3dUrl) return;
-        openRoom3dModal(activePhase.model3dUrl, activePhase.model3dTitle);
+        if (!activePhase) return;
+
+        if (activePhase.simulatorMode) {
+          openRoomSimulatorModal(activePhase.simulatorMode, URL_SYNC_MODE.PUSH);
+          return;
+        }
+
+        if (activePhase.model3dUrl) {
+          openRoom3dModal(activePhase.model3dUrl, activePhase.model3dTitle);
+        }
       });
     }
 
@@ -7842,7 +8192,6 @@
 
     const btnRoom3dClose = document.getElementById('btnRoom3dClose');
     const room3dBackdrop = document.getElementById('room3dBackdrop');
-    const room3dIframe = document.getElementById('room3dIframe');
 
     if (btnRoom3dClose) {
       btnRoom3dClose.addEventListener('click', function (e) {
@@ -7858,21 +8207,7 @@
       });
     }
 
-    if (room3dIframe) {
-      room3dIframe.addEventListener('load', function () {
-        if (!state.room3dOpen || room3dIframe.getAttribute('src') === ROOM_3D_BLANK_URL) {
-          return;
-        }
-        completeRoom3dProgress();
-      });
-
-      room3dIframe.addEventListener('error', function () {
-        if (!state.room3dOpen || room3dIframe.getAttribute('src') === ROOM_3D_BLANK_URL) {
-          return;
-        }
-        failRoom3dProgress();
-      });
-    }
+    window.addEventListener('message', handleSimulatorMessage);
 
     // Eventi del Lightbox Banner Gallery (Apertura a pieno schermo)
     const btnLbClose = document.getElementById('btnLightboxClose');
@@ -8021,6 +8356,15 @@
     }
 
     // Link all'interno del drawer mobile
+    const mobileNavSimulatore = document.getElementById('mobileNavSimulatore');
+    if (mobileNavSimulatore) {
+      mobileNavSimulatore.addEventListener('click', function () {
+        closeMobileNavDrawer();
+        ensureAudioUnlocked();
+        openRoomSimulatorModal(state.room3dSimMode, URL_SYNC_MODE.PUSH);
+      });
+    }
+
     const mobileNavLinks = [
       { id: 'mobileNavLab', section: 'laboratorio', isLab: true },
       { id: 'mobileNavTimeline', section: 'timeline' },
@@ -8036,6 +8380,9 @@
         el.addEventListener('click', function () {
           closeMobileNavDrawer();
           ensureAudioUnlocked();
+          if (state.room3dOpen) {
+            closeRoom3dModal(URL_SYNC_MODE.NONE);
+          }
           if (item.isLab) {
             openCircularPortal('laboratorio', state.currentPhaseIndex || 0);
           } else {
@@ -8283,16 +8630,24 @@
     initPortalMediaCircle();
     initEventHandlers();
 
-    showAudioPromptOnLoad();
-
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(refreshAllCircleGaps);
     }
 
     requestAnimationFrame(mainAnimationLoop);
 
-    // Gestione deep-link hash per apertura diretta e canonicalizzazione URL (es. #fase-1..#fase-5, #gallery, #partner)
+    // Gestione deep-link hash per apertura diretta e canonicalizzazione URL (es. #fase-1..#fase-5, #simulatore, #gallery)
     const initialRoute = parseRouteFromHash(window.location.hash);
+
+    if (initialRoute.type === ROUTE_TYPE.SIMULATOR) {
+      dismissAudioPrompt();
+      revealAllCirclesImmediately();
+      renderPortalLabPhase(0, PHASE_TRANSITION.IMMEDIATE, URL_SYNC_MODE.NONE);
+      applyRouteFromLocation(URL_SYNC_MODE.REPLACE);
+      return;
+    }
+
+    showAudioPromptOnLoad();
 
     if (initialRoute.type === ROUTE_TYPE.HOME) {
       renderPortalLabPhase(0, PHASE_TRANSITION.IMMEDIATE, URL_SYNC_MODE.NONE);
@@ -8306,6 +8661,7 @@
   // Esposizione per navigazione e test
   window.openCircularPortal = openCircularPortal;
   window.closeCircularPortal = closeCircularPortal;
+  window.openRoomSimulatorModal = openRoomSimulatorModal;
   window.openGalleryLightbox = openGalleryLightbox;
   window.closeGalleryLightbox = closeGalleryLightbox;
 
